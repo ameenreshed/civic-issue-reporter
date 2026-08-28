@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Name – Login</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="auth-logo-badge">
+        <!-- Location pin icon -->
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22">
+          <path d="M12 21s-7-7.2-7-12a7 7 0 0 1 14 0c0 4.8-7 12-7 12z"/>
+          <circle cx="12" cy="9" r="2.4"/>
+        </svg>
+      </div>
+      <div class="auth-title">Name</div>
+      <div class="auth-tagline">Report civic issues in your neighborhood.</div>
+    </div>
+
+    <form action="#" method="post">
+      <div class="field-group">
+        <label class="field-label" for="loginEmail">Email</label>
+        <div class="input-wrap">
+          <!-- Email icon -->
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15">
+            <rect x="3" y="5" width="18" height="14" rx="2"/>
+            <path d="M3 7l9 6 9-6"/>
+          </svg>
+          <input type="email" id="loginEmail" name="email" placeholder="you@example.com" required />
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="loginPassword">Password</label>
+        <div class="input-wrap">
+          <!-- Lock icon -->
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15">
+            <rect x="4" y="10" width="16" height="10" rx="2"/>
+            <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+          </svg>
+          <input type="password" id="loginPassword" name="password" placeholder="••••••••" required minlength="4" />
+        </div>
+      </div>
+
+      <button type="submit" class="btn-primary">Log In</button>
+    </form>
+
+    <div class="auth-footer">
+      <a href="forgot_password.html">Forgot password?</a><br />
+      Don't have an account? <a href="register.html">Register</a>
+    </div>
+  </div>
+</body>
+</html>
