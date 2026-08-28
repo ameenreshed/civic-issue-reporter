@@ -1,0 +1,21 @@
+{
+  "name": "civic-issue-reporter",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ameenreshed/civic-issue-reporter.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/ameenreshed/civic-issue-reporter/issues"
+  },
+  "homepage": "https://github.com/ameenreshed/civic-issue-reporter#readme"
+}
