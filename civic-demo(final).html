@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CivicPin — Report local issues</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+<style>
+  :root{
+    --teal-950:#062120; --teal-900:#0b3532; --teal-800:#0f4b47; --teal-700:#125e58;
+    --teal-600:#15746c; --teal-500:#1f9186; --teal-300:#71cec0; --teal-100:#d3f1ec; --teal-50:#eefaf8;
+    --signal-400:#f5b241; --signal-500:#eb9a1e; --signal-600:#c97e11;
+    --ink:#0e1f1c; --paper:#f6f7f5;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:'Inter',sans-serif;background:var(--paper);color:var(--ink);}
+  h1,h2,h3{font-family:'Space Grotesk',sans-serif;margin:0;}
+  button{font-family:inherit;cursor:pointer;}
+  .app{max-width:1100px;margin:0 auto;}
+
+  /* Nav */
+  nav{position:sticky;top:0;z-index:50;background:rgba(246,247,245,0.92);backdrop-filter:blur(6px);
+      border-bottom:1px solid rgba(11,53,50,0.1);}
+  .nav-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;
+      padding:14px 20px;gap:12px;}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:18px;color:var(--teal-900);}
+  .brand-badge{width:30px;height:30px;border-radius:8px;background:var(--teal-900);color:white;
+      display:flex;align-items:center;justify-content:center;font-size:15px;}
+  .tabs{display:flex;gap:4px;flex-wrap:wrap;}
+  .tab-btn{background:none;border:none;padding:8px 14px;border-radius:999px;font-size:14px;font-weight:600;
+      color:rgba(11,53,50,0.55);}
+  .tab-btn.active{background:rgba(11,53,50,0.1);color:var(--teal-900);}
+  .cta-btn{background:var(--signal-500);color:var(--teal-950);border:none;border-radius:999px;
+      padding:9px 18px;font-size:14px;font-weight:700;box-shadow:0 6px 16px -6px rgba(11,53,50,0.4);}
+  .login-btn{background:none;border:1.5px solid rgba(11,53,50,0.22);color:var(--teal-900);border-radius:999px;
+      padding:9px 18px;font-size:14px;font-weight:600;}
+  .login-btn:hover{background:rgba(11,53,50,0.06);}
+  .nav-actions{display:flex;align-items:center;gap:10px;}
+
+  /* ---------- Auth popup (login / register / forgot password) ----------
+     Ported as-is from the provided login.html / register.html /
+     forgot_password.html + style.css — same colors, spacing and layout,
+     just scoped to its own variable + class names so nothing here
+     collides with the rest of the site, and shown as a modal instead
+     of separate pages. */
+  .authp-overlay{
+    --authp-navy:#1C2B45; --authp-navy-light:#2E4468; --authp-concrete:#EDEBE4; --authp-concrete-dark:#D8D4C8;
+    --authp-paper:#FAF9F5; --authp-ink:#20242C; --authp-muted:#6B7280; --authp-amber:#E2831A; --authp-amber-dark:#B96A12;
+    position:fixed; inset:0; z-index:300; display:none; align-items:center; justify-content:center;
+    background:rgba(28,43,69,0.45); padding:20px; backdrop-filter:blur(2px);
+  }
+  .authp-overlay.open{display:flex;}
+  .authp-card{
+    position:relative; background:var(--authp-paper); border-radius:20px; padding:32px 26px; max-width:380px;
+    width:100%; box-shadow:0 20px 50px rgba(28,43,69,0.28); font-family:ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    color:var(--authp-ink); max-height:90vh; overflow-y:auto;
+  }
+  .authp-close{position:absolute; top:14px; right:14px; background:none; border:none; width:30px; height:30px;
+      border-radius:999px; color:var(--authp-muted); font-size:18px; line-height:1; display:flex; align-items:center;
+      justify-content:center;}
+  .authp-close:hover{background:var(--authp-concrete);}
+  .authp-logo{display:flex; flex-direction:column; align-items:center; gap:10px; margin-bottom:22px;}
+  .authp-logo-badge{width:46px; height:46px; border-radius:12px; background:var(--authp-amber);
+      display:flex; align-items:center; justify-content:center; color:var(--authp-navy);}
+  .authp-title{font-family:ui-sans-serif, system-ui, sans-serif; font-weight:800; font-size:21px;
+      letter-spacing:-0.02em; color:var(--authp-navy);}
+  .authp-tagline{font-size:13px; color:var(--authp-muted); text-align:center;}
+  .authp-inner-view{display:none;}
+  .authp-inner-view.active{display:block;}
+  .authp-field-group{margin-bottom:16px;}
+  .authp-field-label{font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.05em;
+      color:var(--authp-muted); display:block; margin-bottom:6px;}
+  .authp-input-wrap{display:flex; align-items:center; gap:8px; border:1px solid var(--authp-concrete-dark);
+      border-radius:10px; padding:0 12px; background:white;}
+  .authp-input-wrap svg{color:var(--authp-muted); flex-shrink:0;}
+  .authp-input-wrap input{border:none; outline:none; padding:11px 0; font-size:14px; flex:1;
+      background:transparent; color:var(--authp-ink); min-width:0; font-family:inherit;}
+  .authp-btn-primary{width:100%; padding:12px; border:none; border-radius:999px; background:var(--authp-amber);
+      color:var(--authp-navy); font-weight:700; font-size:14px; cursor:pointer; margin-top:4px;
+      transition:opacity 0.15s ease;}
+  .authp-btn-primary:hover{opacity:0.92;}
+  .authp-footer{font-size:12px; color:var(--authp-muted); text-align:center; margin-top:16px; line-height:1.6;}
+  .authp-footer a{color:var(--authp-navy); font-weight:700; text-decoration:underline; text-underline-offset:2px; cursor:pointer;}
+  .authp-footer a:hover{color:var(--authp-amber-dark);}
+  .authp-note{font-size:12px; text-align:center; margin-top:12px; color:var(--authp-amber-dark); display:none;}
+  .authp-note.show{display:block;}
+
+  .view{display:none;}
+  .view.active{display:block;}
+
+  /* Hero */
+  .hero{position:relative;overflow:hidden;background:var(--teal-950);color:white;}
+  .hero-grid{position:absolute;inset:0;opacity:0.4;
+      background-image:linear-gradient(rgba(255,255,255,0.06) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(255,255,255,0.06) 1px, transparent 1px);
+      background-size:42px 42px;}
+  .hero-inner{position:relative;max-width:1100px;margin:0 auto;padding:70px 24px 90px;}
+  .pill{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,0.18);
+      background:rgba(255,255,255,0.06);border-radius:999px;padding:7px 16px;font-size:13px;color:var(--teal-100);
+      margin-bottom:24px;}
+  .hero h1{font-size:44px;line-height:1.1;font-weight:700;max-width:600px;}
+  .hero h1 span{display:block;color:var(--teal-300);}
+  .hero p{max-width:520px;font-size:17px;color:rgba(255,255,255,0.78);margin-top:18px;line-height:1.55;}
+  .hero-actions{display:flex;gap:12px;margin-top:28px;flex-wrap:wrap;}
+  .ghost-btn{background:none;border:1px solid rgba(255,255,255,0.28);color:white;border-radius:999px;
+      padding:12px 26px;font-size:15px;font-weight:600;}
+  .ghost-btn:hover{background:rgba(255,255,255,0.1);}
+  .hero-actions .cta-btn{padding:12px 26px;font-size:15px;}
+
+  section.block{max-width:1100px;margin:0 auto;padding:56px 24px;}
+  .eyebrow{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--teal-600);}
+  .block h2{font-size:28px;margin-top:8px;color:var(--teal-950);}
+  .row-between{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:26px;}
+  .link-arrow{font-size:14px;font-weight:700;color:var(--teal-700);text-decoration:none;}
+
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
+  .step-card{background:white;border:1px solid rgba(11,53,50,0.08);border-radius:18px;padding:22px;
+      box-shadow:0 1px 2px rgba(11,53,50,0.06),0 8px 24px -12px rgba(11,53,50,0.15);}
+  .step-icon{width:42px;height:42px;border-radius:999px;background:rgba(11,53,50,0.1);color:var(--teal-800);
+      display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:14px;}
+  .step-card h3{font-size:16px;margin-bottom:6px;}
+  .step-card p{font-size:14px;color:rgba(14,31,28,0.68);margin:0;line-height:1.5;}
+
+  .grid-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;}
+  .card{background:white;border:1px solid rgba(11,53,50,0.08);border-radius:18px;overflow:hidden;
+      box-shadow:0 1px 2px rgba(11,53,50,0.06),0 8px 24px -12px rgba(11,53,50,0.15);}
+  .card img{width:100%;height:150px;object-fit:cover;display:block;background:#eef2f1;}
+  .card-body{padding:14px;}
+  .badge-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+  .status-pill{font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;
+      background:rgba(245,178,65,0.18);color:#8a5c07;}
+  .time-txt{font-size:12px;color:rgba(11,53,50,0.4);}
+  .card-desc{font-size:13px;color:rgba(14,31,28,0.75);margin:0 0 6px;min-height:32px;}
+  .cat-tag{position:relative;top:-32px;left:10px;display:inline-flex;align-items:center;gap:6px;
+      background:rgba(255,255,255,0.95);border-radius:999px;padding:5px 10px;font-size:12px;font-weight:700;
+      color:var(--teal-900);}
+  .empty{border:2px dashed rgba(11,53,50,0.15);border-radius:18px;padding:56px 24px;text-align:center;background:white;}
+  .empty h3{font-size:18px;margin-bottom:6px;}
+  .empty p{color:rgba(14,31,28,0.6);font-size:14px;max-width:340px;margin:0 auto 16px;}
+
+  /* Report form */
+  .form-wrap{max-width:640px;margin:0 auto;padding:48px 24px 80px;}
+  .field{margin-bottom:26px;}
+  .field label{display:block;font-size:14px;font-weight:700;margin-bottom:8px;color:var(--teal-950);}
+  .cat-chips{display:flex;flex-wrap:wrap;gap:8px;}
+  .cat-chip{border:1.5px solid rgba(11,53,50,0.15);background:white;border-radius:999px;padding:9px 16px;
+      font-size:13px;font-weight:600;color:rgba(11,53,50,0.6);}
+  .cat-chip.selected{border-color:transparent;color:white;}
+  textarea{width:100%;border:1.5px solid rgba(11,53,50,0.15);border-radius:16px;padding:14px;font-size:14px;
+      font-family:inherit;resize:none;background:white;}
+  .char-count{text-align:right;font-size:12px;color:rgba(11,53,50,0.35);margin-top:4px;}
+  .dropzone{height:220px;border:2px dashed rgba(11,53,50,0.2);border-radius:18px;display:flex;
+      flex-direction:column;align-items:center;justify-content:center;gap:8px;color:rgba(11,53,50,0.55);
+      background:rgba(11,53,50,0.03);cursor:pointer;}
+  .dropzone:hover{border-color:var(--teal-500);}
+  .dropzone .dz-icon{width:44px;height:44px;border-radius:999px;background:rgba(11,53,50,0.1);
+      display:flex;align-items:center;justify-content:center;font-size:20px;}
+  .photo-preview{position:relative;border-radius:18px;overflow:hidden;border:1px solid rgba(11,53,50,0.1);}
+  .photo-preview img{width:100%;height:220px;object-fit:cover;display:block;}
+  .remove-photo{position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:999px;
+      border:none;background:rgba(6,33,32,0.7);color:white;font-size:16px;}
+  .status-line{display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:10px;}
+  .status-line.info{color:var(--teal-700);}
+  .status-line.warn{color:#a9670a;}
+  #picker-map, #main-map{width:100%;border-radius:16px;overflow:hidden;border:1px solid rgba(11,53,50,0.15);}
+  #picker-map{height:230px;}
+  .coord-txt{font-size:12px;color:rgba(11,53,50,0.4);margin-top:6px;}
+  .error-txt{color:#c0392b;font-size:13px;font-weight:600;margin-top:6px;}
+  .submit-btn{width:100%;background:var(--signal-500);border:none;border-radius:999px;padding:15px;
+      font-size:15px;font-weight:700;color:var(--teal-950);box-shadow:0 6px 16px -6px rgba(11,53,50,0.4);}
+  .submit-btn:hover{background:var(--signal-400);}
+  .submit-btn:disabled{opacity:.6;cursor:not-allowed;}
+  .use-loc-btn{background:none;border:none;color:var(--teal-700);font-weight:700;font-size:13px;}
+
+  .success-box{max-width:440px;margin:0 auto;padding:90px 24px;text-align:center;}
+  .success-icon{width:64px;height:64px;border-radius:999px;background:rgba(31,145,134,0.12);color:var(--teal-600);
+      display:flex;align-items:center;justify-content:center;font-size:30px;margin:0 auto 16px;}
+  .success-box h2{font-size:24px;margin-bottom:8px;}
+  .success-box p{color:rgba(14,31,28,0.65);margin-bottom:22px;}
+  .success-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
+  .secondary-btn{background:none;border:1.5px solid rgba(11,53,50,0.2);color:var(--teal-900);
+      border-radius:999px;padding:11px 22px;font-size:14px;font-weight:700;}
+
+  /* Map page */
+  .map-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 20px;background:white;
+      border-bottom:1px solid rgba(11,53,50,0.08);}
+  .filter-chip{display:flex;align-items:center;gap:6px;border:1.5px solid rgba(11,53,50,0.15);
+      background:white;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;color:rgba(11,53,50,0.5);}
+  .filter-chip.active{border-color:transparent;color:white;}
+  #main-map{height:520px;}
+  .civic-pin{width:30px;height:30px;border-radius:999px 999px 999px 3px;transform:rotate(45deg);
+      display:flex;align-items:center;justify-content:center;border:2px solid white;
+      box-shadow:0 4px 10px rgba(11,53,50,0.35);}
+  .civic-pin span{transform:rotate(-45deg);font-size:14px;}
+  .leaflet-popup-content{margin:0;width:230px !important;}
+  .leaflet-popup-content-wrapper{border-radius:14px;padding:0;overflow:hidden;}
+  .popup-img{width:100%;height:120px;object-fit:cover;display:block;}
+  .popup-body{padding:10px 12px;}
+  .popup-title-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;}
+  .popup-cat{font-weight:700;font-size:13px;color:var(--teal-900);}
+  .popup-desc{font-size:12px;color:rgba(14,31,28,0.7);margin:4px 0;}
+  .popup-time{font-size:11px;color:rgba(11,53,50,0.4);}
+
+  footer{background:var(--teal-950);color:rgba(209,241,236,0.6);padding:30px 24px;text-align:center;font-size:13px;}
+
+  @media(max-width:720px){
+    .steps{grid-template-columns:1fr;}
+    .hero h1{font-size:32px;}
+    .tabs{display:none;}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <nav>
+    <div class="nav-inner">
+      <div class="brand"><span class="brand-badge">&#128205;</span>CivicPin</div>
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="home">Home</button>
+        <button class="tab-btn" data-tab="map">Live Map</button>
+        <button class="tab-btn" data-tab="reports">Recent Reports</button>
+      </div>
+      <div class="nav-actions">
+        <button class="login-btn" id="login-btn">Log in</button>
+        <button class="cta-btn" data-tab="report">Report an Issue</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HOME -->
+  <div class="view active" id="view-home">
+    <div class="hero">
+      <div class="hero-grid"></div>
+      <div class="hero-inner">
+        <div class="pill" id="hero-stat">Be the first to report an issue near you</div>
+        <h1>See a problem on your street?<span>Pin it. Report it.</span></h1>
+        <p>Potholes, overflowing garbage, dead streetlights, waterlogged roads —
+           snap a photo, and CivicPin captures your exact location and drops it
+           on a live public map your whole neighborhood can see.</p>
+        <div class="hero-actions">
+          <button class="cta-btn" data-tab="report">Report an Issue</button>
+          <button class="ghost-btn" data-tab="map">View Live Map</button>
+        </div>
+      </div>
+    </div>
+
+    <section class="block">
+      <div class="eyebrow">How it works</div>
+      <h2>Three steps, under a minute</h2>
+      <div class="steps" style="margin-top:22px;">
+        <div class="step-card"><div class="step-icon">&#128247;</div><h3>Snap a photo</h3>
+          <p>Take or upload a picture of the pothole, garbage pile, dark streetlight, or flooded road.</p></div>
+        <div class="step-card"><div class="step-icon">&#128205;</div><h3>Confirm the location</h3>
+          <p>We detect your GPS position automatically — adjust the pin on the map if it's slightly off.</p></div>
+        <div class="step-card"><div class="step-icon">&#128228;</div><h3>Submit it</h3>
+          <p>Your report appears instantly on the live public map for your neighborhood to see.</p></div>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="row-between">
+        <div><div class="eyebrow">Fresh from the neighborhood</div><h2>Recent reports</h2></div>
+        <a class="link-arrow" href="#" data-tab="reports">See all reports &rarr;</a>
+      </div>
+      <div id="home-feed"></div>
+    </section>
+  </div>
+
+  <!-- REPORT -->
+  <div class="view" id="view-report">
+    <div class="form-wrap" id="report-form-wrap">
+      <div class="eyebrow">New report</div>
+      <h2 style="font-size:30px;margin-top:6px;">What's the issue?</h2>
+      <p style="color:rgba(14,31,28,0.6);margin-top:8px;">Fill in the details below — it takes less than a minute.</p>
+
+      <form id="report-form" style="margin-top:26px;">
+        <div class="field">
+          <label>Category</label>
+          <div class="cat-chips" id="cat-chips"></div>
+          <p class="error-txt" id="err-category" style="display:none;"></p>
+        </div>
+
+        <div class="field">
+          <label>Photo</label>
+          <div id="photo-area">
+            <label for="photo-input" class="dropzone">
+              <div class="dz-icon">&#128248;</div>
+              <span style="font-weight:600;font-size:14px;">Tap to add a photo</span>
+              <span style="font-size:12px;color:rgba(11,53,50,0.4);">JPG or PNG, up to a few MB</span>
+            </label>
+            <input type="file" id="photo-input" accept="image/*" style="display:none;" />
+          </div>
+          <p class="error-txt" id="err-photo" style="display:none;"></p>
+        </div>
+
+        <div class="field">
+          <label>Description <span style="font-weight:400;color:rgba(11,53,50,0.4);">(optional)</span></label>
+          <textarea id="desc-input" rows="3" maxlength="280" placeholder="Anything that helps — e.g. 'Near the bus stop, blocking one lane.'"></textarea>
+          <p class="char-count"><span id="char-count">0</span>/280</p>
+        </div>
+
+        <div class="field">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <label style="margin:0;">Location</label>
+            <button type="button" class="use-loc-btn" id="detect-loc-btn">&#128205; Use current location</button>
+          </div>
+          <div id="geo-status"></div>
+          <div id="picker-map"></div>
+          <p class="coord-txt" id="coord-txt">--</p>
+          <p class="error-txt" id="err-location" style="display:none;"></p>
+        </div>
+
+        <button type="submit" class="submit-btn" id="submit-btn">Submit Report</button>
+      </form>
+    </div>
+
+    <div class="success-box" id="success-box" style="display:none;">
+      <div class="success-icon">&#10003;</div>
+      <h2>Report submitted</h2>
+      <p>Thanks for helping your neighborhood. Your report is now live on the map with an "Open" status.</p>
+      <div class="success-actions">
+        <button class="cta-btn" data-tab="map" style="padding:11px 22px;">View on map</button>
+        <button class="secondary-btn" id="report-another-btn">Report another</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAP -->
+  <div class="view" id="view-map">
+    <div class="map-toolbar" id="map-filters"></div>
+    <div id="main-map"></div>
+  </div>
+
+  <!-- REPORTS -->
+  <div class="view" id="view-reports">
+    <section class="block">
+      <div class="eyebrow">Community feed</div>
+      <h2>All reports</h2>
+      <p style="color:rgba(14,31,28,0.6);margin:8px 0 26px;">Every issue reported in this session, newest first.</p>
+      <div id="reports-feed"></div>
+    </section>
+  </div>
+
+  <footer>CivicPin demo — reports are stored in this browser tab only and reset on reload · Map data © OpenStreetMap contributors</footer>
+</div>
+
+<!-- AUTH POPUP -->
+<div class="authp-overlay" id="authp-overlay">
+  <div class="authp-card">
+    <button type="button" class="authp-close" id="authp-close" aria-label="Close">&times;</button>
+
+    <!-- LOGIN -->
+    <div class="authp-inner-view active" id="authp-view-login">
+      <div class="authp-logo">
+        <div class="authp-logo-badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22">
+            <path d="M12 21s-7-7.2-7-12a7 7 0 0 1 14 0c0 4.8-7 12-7 12z"/>
+            <circle cx="12" cy="9" r="2.4"/>
+          </svg>
+        </div>
+        <div class="authp-title">CivicPin</div>
+        <div class="authp-tagline">Report civic issues in your neighborhood.</div>
+      </div>
+
+      <form id="authp-login-form">
+        <div class="authp-field-group">
+          <label class="authp-field-label" for="authpLoginEmail">Email</label>
+          <div class="authp-input-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15">
+              <rect x="3" y="5" width="18" height="14" rx="2"/>
+              <path d="M3 7l9 6 9-6"/>
+            </svg>
+            <input type="email" id="authpLoginEmail" name="email" placeholder="you@example.com" required />
+          </div>
+        </div>
+
+        <div class="authp-field-group">
+          <label class="authp-field-label" for="authpLoginPassword">Password</label>
+          <div class="authp-input-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15">
+              <rect x="4" y="10" width="16" height="10" rx="2"/>
+              <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+            </svg>
+            <input type="password" id="authpLoginPassword" name="password" placeholder="••••••••" required minlength="4" />
+          </div>
+        </div>
+
+        <button type="submit" class="authp-btn-primary">Log In</button>
+        <p class="authp-note" id="authp-login-note">Demo only — connect this form to your backend.</p>
+      </form>
+
+      <div class="authp-footer">
+        <a data-authview="forgot">Forgot password?</a><br />
+        Don't have an account? <a data-authview="register">Register</a>
+      </div>
+    </div>
+
+    <!-- REGISTER -->
+    <div class="authp-inner-view" id="authp-view-register">
+      <div class="authp-logo">
+        <div class="authp-logo-badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22">
+            <path d="M12 21s-7-7.2-7-12a7 7 0 0 1 14 0c0 4.8-7 12-7 12z"/>
+            <circle cx="12" cy="9" r="2.4"/>
+          </svg>
+        </div>
+        <div class="authp-title">CivicPin</div>
+        <div class="authp-tagline">Create your account</div>
+      </div>
+
+      <form id="authp-register-form">
+        <div class="authp-field-group">
+          <label class="authp-field-label" for="authpRegName">Full Name</label>
+          <div class="authp-input-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15">
+              <circle cx="12" cy="8" r="4"/>
+              <path d="M4 20c0-4 4-6 8-6s8 2 8 6"/>
+            </svg>
+            <input type="text" id="authpRegName" name="name" placeholder="John Doe" required />
+          </div>
+        </div>
+
+        <div class="authp-field-group">
+          <label class="authp-field-label" for="authpRegEmail">Email</label>
+          <div class="authp-input-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15">
+              <rect x="3" y="5" width="18" height="14" rx="2"/>
+              <path d="M3 7l9 6 9-6"/>
+            </svg>
+            <input type="email" id="authpRegEmail" name="email" placeholder="you@example.com" required />
+          </div>
+        </div>
+
+        <div class="authp-field-group">
+          <label class="authp-field-label" for="authpRegPassword">Password</label>
+          <div class="authp-input-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15">
+              <rect x="4" y="10" width="16" height="10" rx="2"/>
+              <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+            </svg>
+            <input type="password" id="authpRegPassword" name="password" placeholder="••••••••" required minlength="6" />
+          </div>
+        </div>
+
+        <div class="authp-field-group">
+          <label class="authp-field-label" for="authpRegConfirm">Confirm Password</label>
+          <div class="authp-input-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15">
+              <rect x="4" y="10" width="16" height="10" rx="2"/>
+              <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+            </svg>
+            <input type="password" id="authpRegConfirm" name="confirm_password" placeholder="••••••••" required minlength="6" />
+          </div>
+        </div>
+
+        <button type="submit" class="authp-btn-primary">Register</button>
+        <p class="authp-note" id="authp-register-note">Demo only — connect this form to your backend.</p>
+      </form>
+
+      <div class="authp-footer">
+        Already have an account? <a data-authview="login">Login</a>
+      </div>
+    </div>
+
+    <!-- FORGOT PASSWORD -->
+    <div class="authp-inner-view" id="authp-view-forgot">
+      <div class="authp-logo">
+        <div class="authp-logo-badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22">
+            <path d="M12 21s-7-7.2-7-12a7 7 0 0 1 14 0c0 4.8-7 12-7 12z"/>
+            <circle cx="12" cy="9" r="2.4"/>
+          </svg>
+        </div>
+        <div class="authp-title">CivicPin</div>
+        <div class="authp-tagline">Reset your password</div>
+      </div>
+
+      <form id="authp-forgot-form">
+        <div class="authp-field-group">
+          <label class="authp-field-label" for="authpForgotEmail">Email</label>
+          <div class="authp-input-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15">
+              <rect x="3" y="5" width="18" height="14" rx="2"/>
+              <path d="M3 7l9 6 9-6"/>
+            </svg>
+            <input type="email" id="authpForgotEmail" name="email" placeholder="you@example.com" required />
+          </div>
+        </div>
+
+        <button type="submit" class="authp-btn-primary">Send Reset Link</button>
+        <p class="authp-note" id="authp-forgot-note">Demo only — connect this form to your backend.</p>
+      </form>
+
+      <div class="authp-footer">
+        Remembered your password? <a data-authview="login">Login</a>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const CATEGORIES = {
+  pothole:      { label:"Pothole",      color:"#c97e11", emoji:"&#128308;" },
+  garbage:      { label:"Garbage",      color:"#5c8a3a", emoji:"&#128465;" },
+  streetlight:  { label:"Streetlight",  color:"#d1a11c", emoji:"&#128161;" },
+  waterlogging: { label:"Waterlogging", color:"#1f7a9e", emoji:"&#127754;" },
+  other:        { label:"Other",        color:"#6b6f76", emoji:"&#10067;" }
+};
+const FALLBACK_CENTER = [28.6139, 77.2090];
+
+// Reference photos are drawn locally as small scene illustrations (no external
+// image host involved, so they always load) — each one depicts that kind of
+// issue: a pothole report shows a cracked road, a garbage report shows an
+// overflowing bin, and so on.
+function svg(inner, bg){
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+    <rect width="400" height="300" fill="${bg}"/>${inner}</svg>`;
+}
+function toDataURI(markup){
+  return "data:image/svg+xml;base64," + btoa(markup);
+}
+const ISSUE_ART = {
+  pothole: () => svg(`
+    <rect y="150" width="400" height="150" fill="#5b5f66"/>
+    <rect y="150" width="400" height="8" fill="#e8e2d2" opacity="0.5"/>
+    <line x1="0" y1="150" x2="400" y2="150" stroke="#3f4349" stroke-width="3"/>
+    <ellipse cx="205" cy="235" rx="105" ry="42" fill="#23262b"/>
+    <path d="M115 225 Q150 195 205 200 Q265 193 295 222 Q260 260 205 262 Q145 262 115 225 Z" fill="#141618"/>
+    <path d="M120 222 L100 210 M290 220 L312 208 M160 260 L150 280 M250 260 L262 278" stroke="#141618" stroke-width="6" stroke-linecap="round"/>
+  `, "#c8ccc2"),
+
+  garbage: () => svg(`
+    <rect y="190" width="400" height="110" fill="#8a9c7e"/>
+    <rect x="120" y="120" width="160" height="130" rx="10" fill="#5c8a3a"/>
+    <rect x="112" y="104" width="176" height="26" rx="8" fill="#3f6626"/>
+    <rect x="150" y="70" width="18" height="40" fill="#3f6626"/>
+    <rect x="232" y="70" width="18" height="40" fill="#3f6626"/>
+    <path d="M95 150 L150 120 L140 160 Z" fill="#e3e6dc"/>
+    <path d="M300 140 L250 110 L262 155 Z" fill="#d7dccb"/>
+    <circle cx="170" cy="95" r="10" fill="#3f4349" opacity="0.6"/>
+    <circle cx="230" cy="88" r="8" fill="#3f4349" opacity="0.5"/>
+    <path d="M180 140 L200 165 M220 140 L200 165" stroke="#3f6626" stroke-width="4"/>
+    <circle cx="90" cy="130" r="4" fill="#2b2f26"/><circle cx="105" cy="118" r="3" fill="#2b2f26"/>
+  `, "#eef1e8"),
+
+  streetlight: () => svg(`
+    <rect y="230" width="400" height="70" fill="#4a4e55"/>
+    <rect x="192" y="70" width="16" height="165" fill="#2b2e33"/>
+    <path d="M200 70 Q200 40 250 40 L260 40" stroke="#2b2e33" stroke-width="14" fill="none" stroke-linecap="round"/>
+    <ellipse cx="262" cy="46" rx="26" ry="16" fill="#3a3e44"/>
+    <ellipse cx="262" cy="50" rx="18" ry="9" fill="#1c1e21"/>
+    <path d="M262 50 L250 30 M262 50 L272 26 M262 50 L280 40" stroke="#8a8f97" stroke-width="2" opacity="0.6"/>
+    <circle cx="90" cy="90" r="46" fill="#2c2f36" opacity="0.5"/>
+    <circle cx="90" cy="90" r="46" fill="none" stroke="#eecf6a" stroke-width="2" opacity="0.4"/>
+  `, "#191c22"),
+
+  waterlogging: () => svg(`
+    <rect y="130" width="400" height="170" fill="#3f80a1"/>
+    <path d="M0 150 Q40 138 80 150 T160 150 T240 150 T320 150 T400 150 V300 H0 Z" fill="#4d93b6"/>
+    <path d="M0 175 Q40 163 80 175 T160 175 T240 175 T320 175 T400 175 V300 H0 Z" fill="#5aa1c4" opacity="0.85"/>
+    <rect x="60" y="185" width="120" height="55" rx="10" fill="#c9491f"/>
+    <circle cx="90" cy="240" r="16" fill="#2b2d33"/><circle cx="150" cy="240" r="16" fill="#2b2d33"/>
+    <rect x="75" y="170" width="70" height="24" rx="6" fill="#d9591f"/>
+    <path d="M0 118 Q40 108 80 118 T160 118 T240 118 T320 118 T400 118" stroke="#dbe9f0" stroke-width="3" fill="none" opacity="0.7"/>
+  `, "#bcd7e4"),
+
+  other: () => svg(`
+    <rect y="220" width="400" height="80" fill="#8a9c7e"/>
+    <rect x="70" y="150" width="260" height="18" rx="4" fill="#a9773f"/>
+    <rect x="70" y="185" width="260" height="18" rx="4" fill="#8d602e"/>
+    <rect x="90" y="168" width="18" height="90" fill="#6b4a24"/>
+    <rect x="292" y="168" width="18" height="90" fill="#6b4a24"/>
+    <path d="M160 150 L200 203" stroke="#3a2712" stroke-width="6"/>
+    <path d="M205 150 L165 203" stroke="#3a2712" stroke-width="6"/>
+    <circle cx="182" cy="176" r="4" fill="#c6c9c2"/>
+    <circle cx="150" cy="160" r="3" fill="#c6c9c2"/>
+    <circle cx="230" cy="195" r="3" fill="#c6c9c2"/>
+  `, "#eef1e8")
+};
+function seedPhoto(category){
+  return toDataURI(ISSUE_ART[category]());
+}
+
+let reports = [
+  { id:"seed-1", category:"pothole", description:"Deep pothole near the market crossing.",
+    photo: seedPhoto("pothole"),
+    lat: 28.6139, lng: 77.2090, status:"open", createdAt: Date.now() - 1000*60*60*5 },
+  { id:"seed-2", category:"garbage", description:"Garbage not collected for over a week.",
+    photo: seedPhoto("garbage"),
+    lat: 28.6155, lng: 77.2145, status:"open", createdAt: Date.now() - 1000*60*60*26 },
+  { id:"seed-3", category:"streetlight", description:"Streetlight has been out for days.",
+    photo: seedPhoto("streetlight"),
+    lat: 28.6105, lng: 77.2050, status:"open", createdAt: Date.now() - 1000*60*30 },
+  { id:"seed-4", category:"waterlogging", description:"Road waterlogged after last night's rain, hard to cross on foot.",
+    photo: seedPhoto("waterlogging"),
+    lat: 28.6172, lng: 77.2080, status:"open", createdAt: Date.now() - 1000*60*60*3 },
+  { id:"seed-5", category:"garbage", description:"Overflowing garbage bin attracting stray animals.",
+    photo: seedPhoto("garbage"),
+    lat: 28.6120, lng: 77.2165, status:"open", createdAt: Date.now() - 1000*60*60*50 },
+  { id:"seed-6", category:"pothole", description:"Large pothole widening after recent traffic, needs urgent fix.",
+    photo: seedPhoto("pothole"),
+    lat: 28.6088, lng: 77.2110, status:"open", createdAt: Date.now() - 1000*60*60*80 },
+  { id:"seed-7", category:"other", description:"Broken park bench with exposed nails, unsafe to sit on.",
+    photo: seedPhoto("other"),
+    lat: 28.6145, lng: 77.2030, status:"open", createdAt: Date.now() - 1000*60*60*12 },
+  { id:"seed-8", category:"streetlight", description:"Flickering streetlight near the school gate, needs replacement.",
+    photo: seedPhoto("streetlight"),
+    lat: 28.6160, lng: 77.2200, status:"open", createdAt: Date.now() - 1000*60*60*70 }
+];
+
+let mainMap, pickerMap, pickerMarker;
+let activeFilters = new Set(Object.keys(CATEGORIES));
+let selectedCategory = null;
+let selectedPhoto = null;
+let pickedCoords = [FALLBACK_CENTER[0], FALLBACK_CENTER[1]];
+let manuallySet = false;
+
+function timeAgo(ts){
+  const s = Math.floor((Date.now() - ts) / 1000);
+  const steps = [[60,"second"],[60,"minute"],[24,"hour"],[7,"day"],[4.345,"week"],[12,"month"]];
+  let v = s;
+  for(const [limit, unit] of steps){
+    if(v < limit){ const r = Math.max(1, Math.floor(v)); return r + " " + unit + (r===1?"":"s") + " ago"; }
+    v = v / limit;
+  }
+  return "a while ago";
+}
+function formatDate(ts){
+  return new Date(ts).toLocaleString(undefined, { day:"numeric", month:"short", year:"numeric", hour:"numeric", minute:"2-digit" });
+}
+
+function pinIcon(color, emoji){
+  return L.divIcon({
+    html: `<div class="civic-pin" style="background:${color}"><span>${emoji}</span></div>`,
+    className:"", iconSize:[30,30], iconAnchor:[15,27], popupAnchor:[0,-24]
+  });
+}
+
+function reportCardHTML(r){
+  const meta = CATEGORIES[r.category];
+  return `<div class="card">
+    <img src="${r.photo}" alt="${meta.label} photo" />
+    <div class="cat-tag">${meta.emoji} ${meta.label}</div>
+    <div class="card-body">
+      <div class="badge-row"><span class="status-pill">Open</span><span class="time-txt">${timeAgo(r.createdAt)}</span></div>
+      <p class="card-desc">${r.description || '<i style="color:rgba(11,53,50,0.4);">No description provided.</i>'}</p>
+      <p class="time-txt">${r.lat.toFixed(4)}, ${r.lng.toFixed(4)}</p>
+    </div>
+  </div>`;
+}
+
+function renderFeeds(){
+  const sorted = [...reports].sort((a,b)=>b.createdAt-a.createdAt);
+  const homeFeed = document.getElementById("home-feed");
+  const recent = sorted.slice(0,6);
+  homeFeed.innerHTML = recent.length ? `<div class="grid-cards">${recent.map(reportCardHTML).join("")}</div>` :
+    `<div class="empty"><h3>No reports yet</h3><p>Your neighborhood's map is empty. Be the first to flag an issue.</p></div>`;
+
+  const reportsFeed = document.getElementById("reports-feed");
+  reportsFeed.innerHTML = sorted.length ? `<div class="grid-cards">${sorted.map(reportCardHTML).join("")}</div>` :
+    `<div class="empty"><h3>No reports yet</h3><p>Once issues are reported, they'll show up here too.</p></div>`;
+
+  document.getElementById("hero-stat").textContent =
+    reports.length > 0 ? `${reports.length} issue${reports.length===1?"":"s"} reported so far` : "Be the first to report an issue near you";
+}
+
+function popupHTML(r){
+  const meta = CATEGORIES[r.category];
+  return `<img class="popup-img" src="${r.photo}" alt="${meta.label} photo"/>
+    <div class="popup-body">
+      <div class="popup-title-row"><span class="popup-cat">${meta.label}</span><span class="status-pill">Open</span></div>
+      <p class="popup-desc">${r.description || "No description provided."}</p>
+      <p class="popup-time">${formatDate(r.createdAt)}</p>
+    </div>`;
+}
+
+function renderMainMap(){
+  if(!mainMap){
+    mainMap = L.map("main-map").setView(FALLBACK_CENTER, 13);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(mainMap);
+    mainMap._markerLayer = L.layerGroup().addTo(mainMap);
+  }
+  mainMap._markerLayer.clearLayers();
+  reports.filter(r => activeFilters.has(r.category)).forEach(r => {
+    const meta = CATEGORIES[r.category];
+    L.marker([r.lat, r.lng], { icon: pinIcon(meta.color, meta.emoji) })
+      .bindPopup(popupHTML(r))
+      .addTo(mainMap._markerLayer);
+  });
+  setTimeout(()=>mainMap.invalidateSize(), 50);
+}
+
+function renderMapFilters(){
+  const box = document.getElementById("map-filters");
+  box.innerHTML = `<span style="font-size:13px;font-weight:700;margin-right:4px;">Filter:</span>` +
+    Object.entries(CATEGORIES).map(([key, meta]) => {
+      const active = activeFilters.has(key);
+      return `<button class="filter-chip ${active?'active':''}" data-cat="${key}"
+        style="${active ? 'background:'+meta.color : ''}">${meta.emoji} ${meta.label}</button>`;
+    }).join("") + `<span style="margin-left:auto;font-size:12px;color:rgba(11,53,50,0.4);" id="filter-count"></span>`;
+  document.querySelectorAll(".filter-chip").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const cat = btn.dataset.cat;
+      if(activeFilters.has(cat)) activeFilters.delete(cat); else activeFilters.add(cat);
+      renderMapFilters();
+      renderMainMap();
+    });
+  });
+  document.getElementById("filter-count").textContent =
+    reports.filter(r=>activeFilters.has(r.category)).length + " of " + reports.length + " shown";
+}
+
+function renderCatChips(){
+  const box = document.getElementById("cat-chips");
+  box.innerHTML = Object.entries(CATEGORIES).map(([key, meta]) => {
+    const sel = selectedCategory === key;
+    return `<button type="button" class="cat-chip ${sel?'selected':''}" data-cat="${key}"
+      style="${sel ? 'background:'+meta.color : ''}">${meta.emoji} ${meta.label}</button>`;
+  }).join("");
+  box.querySelectorAll(".cat-chip").forEach(btn => {
+    btn.addEventListener("click", () => {
+      selectedCategory = btn.dataset.cat;
+      document.getElementById("err-category").style.display = "none";
+      renderCatChips();
+    });
+  });
+}
+
+function resizeImage(file){
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Could not read that file."));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("Could not process that image."));
+      img.onload = () => {
+        let { width, height } = img;
+        const maxDim = 900;
+        if(width > height && width > maxDim){ height = Math.round(height*maxDim/width); width = maxDim; }
+        else if(height > maxDim){ width = Math.round(width*maxDim/height); height = maxDim; }
+        const canvas = document.createElement("canvas");
+        canvas.width = width; canvas.height = height;
+        canvas.getContext("2d").drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL("image/jpeg", 0.75));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function renderPhotoArea(){
+  const area = document.getElementById("photo-area");
+  if(selectedPhoto){
+    area.innerHTML = `<div class="photo-preview"><img src="${selectedPhoto}" alt="Preview"/>
+      <button type="button" class="remove-photo" id="remove-photo-btn">&times;</button></div>`;
+    document.getElementById("remove-photo-btn").addEventListener("click", () => {
+      selectedPhoto = null; renderPhotoArea();
+    });
+  } else {
+    area.innerHTML = `<label for="photo-input" class="dropzone">
+        <div class="dz-icon">&#128248;</div>
+        <span style="font-weight:600;font-size:14px;">Tap to add a photo</span>
+        <span style="font-size:12px;color:rgba(11,53,50,0.4);">JPG or PNG, up to a few MB</span>
+      </label>
+      <input type="file" id="photo-input" accept="image/*" style="display:none;" />`;
+    document.getElementById("photo-input").addEventListener("change", handlePhotoChange);
+  }
+}
+
+async function handlePhotoChange(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  if(!file.type.startsWith("image/")){
+    document.getElementById("err-photo").textContent = "Please choose an image file.";
+    document.getElementById("err-photo").style.display = "block";
+    return;
+  }
+  document.getElementById("err-photo").style.display = "none";
+  try{
+    selectedPhoto = await resizeImage(file);
+    renderPhotoArea();
+  }catch(err){
+    document.getElementById("err-photo").textContent = err.message;
+    document.getElementById("err-photo").style.display = "block";
+  }
+}
+
+function ensurePickerMap(){
+  if(pickerMap) return;
+  pickerMap = L.map("picker-map", { scrollWheelZoom:false }).setView(pickedCoords, 15);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution: '&copy; OpenStreetMap contributors'
+  }).addTo(pickerMap);
+  pickerMarker = L.marker(pickedCoords, { draggable:true, icon: pinIcon("#15746c", "&#128205;") }).addTo(pickerMap);
+  pickerMarker.on("dragend", () => {
+    const pos = pickerMarker.getLatLng();
+    pickedCoords = [pos.lat, pos.lng]; manuallySet = true;
+    updateCoordText();
+  });
+  pickerMap.on("click", (e) => {
+    pickedCoords = [e.latlng.lat, e.latlng.lng]; manuallySet = true;
+    pickerMarker.setLatLng(pickedCoords);
+    updateCoordText();
+  });
+  setTimeout(()=>pickerMap.invalidateSize(), 50);
+}
+
+function updateCoordText(){
+  document.getElementById("coord-txt").textContent =
+    pickedCoords[0].toFixed(5) + ", " + pickedCoords[1].toFixed(5);
+}
+
+function detectLocation(){
+  const statusBox = document.getElementById("geo-status");
+  if(!("geolocation" in navigator)){
+    statusBox.innerHTML = `<p class="status-line warn">&#9888; Location isn't available here. Tap the map to drop a pin manually.</p>`;
+    return;
+  }
+  statusBox.innerHTML = `<p class="status-line info">&#8635; Detecting your GPS location…</p>`;
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      pickedCoords = [pos.coords.latitude, pos.coords.longitude];
+      manuallySet = false;
+      if(pickerMap){ pickerMap.setView(pickedCoords, 16); pickerMarker.setLatLng(pickedCoords); }
+      updateCoordText();
+      statusBox.innerHTML = `<p class="status-line info">&#128205; Location detected — drag the pin below if it's not quite right.</p>`;
+    },
+    () => {
+      statusBox.innerHTML = `<p class="status-line warn">&#9888; Couldn't detect your location. Tap the map to drop a pin manually.</p>`;
+    },
+    { enableHighAccuracy:true, timeout:10000 }
+  );
+}
+
+function resetForm(){
+  selectedCategory = null; selectedPhoto = null; manuallySet = false;
+  document.getElementById("desc-input").value = "";
+  document.getElementById("char-count").textContent = "0";
+  renderCatChips(); renderPhotoArea();
+  document.getElementById("err-category").style.display = "none";
+  document.getElementById("err-photo").style.display = "none";
+  document.getElementById("err-location").style.display = "none";
+  document.getElementById("report-form-wrap").style.display = "block";
+  document.getElementById("success-box").style.display = "none";
+  detectLocation();
+}
+
+function switchTab(tab){
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  document.getElementById("view-"+tab).classList.add("active");
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  if(tab === "map"){ renderMapFilters(); renderMainMap(); }
+  if(tab === "reports"){ renderFeeds(); }
+  if(tab === "report"){ ensurePickerMap(); setTimeout(()=>pickerMap && pickerMap.invalidateSize(), 60); }
+}
+
+document.getElementById("desc-input").addEventListener("input", (e) => {
+  document.getElementById("char-count").textContent = e.target.value.length;
+});
+document.getElementById("photo-input").addEventListener("change", handlePhotoChange);
+document.getElementById("detect-loc-btn").addEventListener("click", detectLocation);
+document.getElementById("report-another-btn").addEventListener("click", resetForm);
+
+/* ---------- Auth popup ---------- */
+const authOverlay = document.getElementById("authp-overlay");
+let isLoggedIn = false;      // demo-only in-memory flag — replace with real session check later
+let pendingTab = null;       // where to send the user once they've logged in
+
+function openAuthModal(view){
+  showAuthView(view || "login");
+  authOverlay.classList.add("open");
+}
+function closeAuthModal(){
+  authOverlay.classList.remove("open");
+}
+function showAuthView(view){
+  document.querySelectorAll(".authp-inner-view").forEach(v => v.classList.remove("active"));
+  document.getElementById("authp-view-" + view).classList.add("active");
+}
+function setLoggedIn(state){
+  isLoggedIn = state;
+  const btn = document.getElementById("login-btn");
+  btn.textContent = isLoggedIn ? "Log out" : "Log in";
+}
+
+document.getElementById("login-btn").addEventListener("click", () => {
+  if(isLoggedIn){ setLoggedIn(false); return; }
+  openAuthModal("login");
+});
+document.getElementById("authp-close").addEventListener("click", closeAuthModal);
+authOverlay.addEventListener("click", (e) => { if(e.target === authOverlay) closeAuthModal(); });
+document.addEventListener("keydown", (e) => { if(e.key === "Escape" && authOverlay.classList.contains("open")) closeAuthModal(); });
+
+document.querySelectorAll("[data-authview]").forEach(link => {
+  link.addEventListener("click", (e) => { e.preventDefault(); showAuthView(link.dataset.authview); });
+});
+
+// "Report an Issue" requires being logged in — clicking it while logged out
+// opens the login popup first and remembers to jump to the report form once
+// login succeeds. Every other tab is unrestricted.
+document.querySelectorAll("[data-tab]").forEach(el => {
+  el.addEventListener("click", (e) => {
+    e.preventDefault();
+    const tab = el.dataset.tab;
+    if(tab === "report" && !isLoggedIn){
+      pendingTab = "report";
+      openAuthModal("login");
+      return;
+    }
+    switchTab(tab);
+  });
+});
+
+// Demo-only submit handlers — no backend wired up yet. Replace the body of
+// each with a real request (fetch/redirect/etc.) once your auth API is ready.
+document.getElementById("authp-login-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const note = document.getElementById("authp-login-note");
+  note.textContent = "Logged in (demo) — connect this form to your backend.";
+  note.classList.add("show");
+  setLoggedIn(true);
+  setTimeout(() => {
+    note.classList.remove("show");
+    closeAuthModal();
+    if(pendingTab){ switchTab(pendingTab); pendingTab = null; }
+  }, 700);
+});
+
+function wireAuthForm(formId, noteId){
+  document.getElementById(formId).addEventListener("submit", (e) => {
+    e.preventDefault();
+    const note = document.getElementById(noteId);
+    note.classList.add("show");
+    setTimeout(() => note.classList.remove("show"), 2500);
+  });
+}
+wireAuthForm("authp-register-form", "authp-register-note");
+wireAuthForm("authp-forgot-form", "authp-forgot-note");
+
+document.getElementById("report-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  let ok = true;
+  if(!selectedCategory){ document.getElementById("err-category").textContent = "Choose a category for this issue.";
+    document.getElementById("err-category").style.display = "block"; ok = false; }
+  if(!selectedPhoto){ document.getElementById("err-photo").textContent = "A photo helps verify the issue — please add one.";
+    document.getElementById("err-photo").style.display = "block"; ok = false; }
+  if(!pickedCoords){ document.getElementById("err-location").textContent = "Please set a location on the map.";
+    document.getElementById("err-location").style.display = "block"; ok = false; }
+  if(!ok) return;
+
+  reports.unshift({
+    id: "r-" + Date.now(), category: selectedCategory,
+    description: document.getElementById("desc-input").value.trim(),
+    photo: selectedPhoto, lat: pickedCoords[0], lng: pickedCoords[1],
+    status:"open", createdAt: Date.now()
+  });
+
+  document.getElementById("report-form-wrap").style.display = "none";
+  document.getElementById("success-box").style.display = "block";
+  renderFeeds();
+});
+
+renderCatChips();
+renderPhotoArea();
+renderFeeds();
+switchTab("home");
+</script>
+</body>
+</html>

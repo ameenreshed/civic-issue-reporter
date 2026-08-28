@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CityFix Admin – Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-badge">C</div>
+      <span class="sidebar-logo-text">CityFix Admin</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="index.html" class="sidebar-link active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="7" y="7" width="4" height="4"/><rect x="13" y="7" width="4" height="4"/><rect x="7" y="13" width="4" height="4"/><rect x="13" y="13" width="4" height="4"/></svg>
+        Dashboard
+      </a>
+      <a href="complaints.html" class="sidebar-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="13" y2="17"/></svg>
+        Complaints
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <a href="login.html" class="logout-btn">Log out</a>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <div class="page-header">
+      <h1 class="page-title">Dashboard Overview</h1>
+      <p class="page-subtitle">Welcome back, Admin</p>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-label">Total Complaints</span>
+        <span class="stat-value" id="totalCount">86</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Pending</span>
+        <span class="stat-value" id="pendingCount">24</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">In Progress</span>
+        <span class="stat-value" id="progressCount">18</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Resolved</span>
+        <span class="stat-value" id="resolvedCount">38</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Transferred</span>
+        <span class="stat-value" id="transferredCount">6</span>
+      </div>
+    </div>
+
+    <!-- Recent Complaints Table -->
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Ticket</th>
+            <th>Category</th>
+            <th>Location</th>
+            <th>Status</th>
+            <th>Date</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="recentTable">
+          <!-- Filled by JS -->
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <script>
+    // Mock data (same as will be in complaints page)
+    const complaints = [
+      { ticket:'CF-0481', category:'Pothole', location:'MG Road, Governorpet', status:'Pending', date:'2026-08-28' },
+      { ticket:'CF-0479', category:'Garbage', location:'Bhavanipuram Market Road', status:'In Progress', date:'2026-08-28' },
+      { ticket:'CF-0483', category:'Streetlight', location:'One Town Bus Stand Area', status:'Pending', date:'2026-08-27' },
+      { ticket:'CF-0475', category:'Pothole', location:'Krishnalanka Bridge', status:'In Progress', date:'2026-08-27' },
+      { ticket:'CF-0460', category:'Abandoned Vehicle', location:'Patamata Parking Complex', status:'Resolved', date:'2026-08-26' },
+      { ticket:'CF-0452', category:'Vegetation', location:'Ramavarappadu Ring Road', status:'Transferred', date:'2026-08-26' },
+    ];
+
+    // Fill recent table (first 5)
+    const tbody = document.getElementById('recentTable');
+    complaints.slice(0,5).forEach(c => {
+      const row = document.createElement('tr');
+      row.innerHTML = `
+        <td><a href="complaint-detail.html?ticket=${c.ticket}" style="color:var(--navy);text-decoration:underline;">#${c.ticket}</a></td>
+        <td>${c.category}</td>
+        <td>${c.location}</td>
+        <td><span class="badge badge-${c.status.toLowerCase().replace(' ','-')}">${c.status}</span></td>
+        <td>${c.date}</td>
+        <td><a href="complaint-detail.html?ticket=${c.ticket}" style="color:var(--amber);">View</a></td>
+      `;
+      tbody.appendChild(row);
+    });
+  </script>
+</body>
+</html>
