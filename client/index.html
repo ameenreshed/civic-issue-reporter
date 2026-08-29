@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CO_name — Report local issues</title>
+  <title>Civil Fix — Report local issues</title>
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
 </head>
@@ -15,7 +15,7 @@
       <span class="brand-badge">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-7.2-7-12a7 7 0 0 1 14 0c0 4.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.4"/></svg>
       </span>
-      CO_name
+      Civil Fix
     </div>
     <button class="menu-toggle" id="menuToggle" aria-label="Menu">
       <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
@@ -43,7 +43,7 @@
       <div class="pill" id="hero-stat">Be the first to report an issue near you</div>
       <h1>See a problem on your street?<span>Pin it. Report it.</span></h1>
       <p>Potholes, overflowing garbage, dead streetlights, waterlogged roads —
-         snap a photo, and CO_name captures your exact location and drops it
+         snap a photo, and Civil Fix captures your exact location and drops it
          on a live public map your whole neighborhood can see.</p>
       <div class="hero-actions">
         <button class="cta-btn" data-tab="report">Report an Issue</button>
@@ -202,7 +202,7 @@ let selectedCategory = null;
 let selectedPhoto = null;
 let pickedCoords = [FALLBACK_CENTER[0], FALLBACK_CENTER[1]];
 let manuallySet = false;
-let isLoggedIn = sessionStorage.getItem("CO_name_logged") === "true";
+let isLoggedIn = sessionStorage.getItem("Civil Fix_logged") === "true";
 
 function timeAgo(ts){
   const s = Math.floor((Date.now() - ts) / 1000);
@@ -477,7 +477,7 @@ function updateLoginState(){
     loginBtn.textContent = "Log out";
     mobileLoginBtn.textContent = "Log out";
     const logoutHandler = () => {
-      sessionStorage.removeItem("CO_name_logged");
+      sessionStorage.removeItem("Civil Fix_logged");
       window.location.reload();
     };
     loginBtn.addEventListener("click", logoutHandler);

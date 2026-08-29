@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>CO_name – Complaint Detail</title>
+  <title>Civil Fix – Complaint Detail</title>
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
 </head>
@@ -12,7 +12,7 @@
   <aside class="sidebar">
     <div class="sidebar-logo">
       <div class="sidebar-logo-badge">C</div>
-      <span class="sidebar-logo-text">CO_name</span>
+      <span class="sidebar-logo-text">Civil Fix</span>
     </div>
     <nav class="sidebar-nav">
       <a href="index.html" class="sidebar-link">
@@ -116,7 +116,7 @@
       const status = document.getElementById('statusSelect').value;
       const statusBadge = document.getElementById('detailStatus');
       statusBadge.textContent = status;
-      statusBadge.classCO_name = 'badge badge-' + status.toLowerCase().replace(' ','-');
+      statusBadge.classCivil Fix = 'badge badge-' + status.toLowerCase().replace(' ','-');
     }
 
     const transferModal = document.getElementById('transferModal');
@@ -133,7 +133,7 @@
       const authority = document.getElementById('authoritySelect').value;
       const statusBadge = document.getElementById('detailStatus');
       statusBadge.textContent = 'Transferred';
-      statusBadge.classCO_name = 'badge badge-transferred';
+      statusBadge.classCivil Fix = 'badge badge-transferred';
       document.getElementById('statusSelect').value = 'Transferred';
       closeModal();
     }
