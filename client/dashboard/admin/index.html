@@ -3,15 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>CityFix Admin – Dashboard</title>
+  <title>CO_name – Dashboard</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <!-- Sidebar -->
   <aside class="sidebar">
     <div class="sidebar-logo">
       <div class="sidebar-logo-badge">C</div>
-      <span class="sidebar-logo-text">CityFix Admin</span>
+      <span class="sidebar-logo-text">CO_name</span>
     </div>
     <nav class="sidebar-nav">
       <a href="index.html" class="sidebar-link active">
@@ -24,18 +23,15 @@
       </a>
     </nav>
     <div class="sidebar-footer">
-      <a href="login.html" class="logout-btn">Log out</a>
+      <a href="../../index.html" class="logout-btn">← Logout</a>
     </div>
   </aside>
-
-  <!-- Main Content -->
   <main class="main-content">
     <div class="page-header">
       <h1 class="page-title">Dashboard Overview</h1>
       <p class="page-subtitle">Welcome back, Admin</p>
     </div>
 
-    <!-- Stats Cards -->
     <div class="stats-grid">
       <div class="stat-card">
         <span class="stat-label">Total Complaints</span>
@@ -59,7 +55,6 @@
       </div>
     </div>
 
-    <!-- Recent Complaints Table -->
     <div class="table-wrapper">
       <table>
         <thead>
@@ -73,14 +68,12 @@
           </tr>
         </thead>
         <tbody id="recentTable">
-          <!-- Filled by JS -->
         </tbody>
       </table>
     </div>
   </main>
 
   <script>
-    // Mock data (same as will be in complaints page)
     const complaints = [
       { ticket:'CF-0481', category:'Pothole', location:'MG Road, Governorpet', status:'Pending', date:'2026-08-28' },
       { ticket:'CF-0479', category:'Garbage', location:'Bhavanipuram Market Road', status:'In Progress', date:'2026-08-28' },
@@ -90,7 +83,6 @@
       { ticket:'CF-0452', category:'Vegetation', location:'Ramavarappadu Ring Road', status:'Transferred', date:'2026-08-26' },
     ];
 
-    // Fill recent table (first 5)
     const tbody = document.getElementById('recentTable');
     complaints.slice(0,5).forEach(c => {
       const row = document.createElement('tr');

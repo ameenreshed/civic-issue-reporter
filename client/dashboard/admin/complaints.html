@@ -3,15 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>CityFix Admin – Complaints</title>
+  <title>CO_name – Complaints</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <!-- Sidebar (same as dashboard) -->
   <aside class="sidebar">
     <div class="sidebar-logo">
       <div class="sidebar-logo-badge">C</div>
-      <span class="sidebar-logo-text">CityFix Admin</span>
+      <span class="sidebar-logo-text">CO_name</span>
     </div>
     <nav class="sidebar-nav">
       <a href="index.html" class="sidebar-link">
@@ -24,7 +23,7 @@
       </a>
     </nav>
     <div class="sidebar-footer">
-      <a href="login.html" class="logout-btn">Log out</a>
+      <a href="../../index.html" class="logout-btn">← Logout</a>
     </div>
   </aside>
 
@@ -34,7 +33,6 @@
       <p class="page-subtitle">Manage and track civic issues</p>
     </div>
 
-    <!-- Filters -->
     <div class="filters">
       <select id="statusFilter" class="filter-select">
         <option value="">All Statuses</option>
@@ -54,7 +52,6 @@
       <input type="text" id="searchInput" class="search-input" placeholder="Search by ticket, location...">
     </div>
 
-    <!-- Complaints Table -->
     <div class="table-wrapper">
       <table id="complaintsTable">
         <thead>
@@ -68,14 +65,13 @@
           </tr>
         </thead>
         <tbody id="tableBody">
-          <!-- JS will fill -->
+        
         </tbody>
       </table>
     </div>
   </main>
 
   <script>
-    // Mock data (same as dashboard)
     const allComplaints = [
       { ticket:'CF-0481', category:'Pothole', location:'MG Road, Governorpet', status:'Pending', date:'2026-08-28' },
       { ticket:'CF-0479', category:'Garbage', location:'Bhavanipuram Market Road', status:'In Progress', date:'2026-08-28' },
@@ -124,10 +120,9 @@
       renderTable(data);
     }
 
-    // Initial render
     renderTable(allComplaints);
 
-    // Event listeners
+  
     [statusFilter, categoryFilter, searchInput].forEach(el => el.addEventListener('input', applyFilters));
   </script>
 </body>

@@ -2,11 +2,545 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta http-equiv="refresh" content="0; url=login.html" />
-  <title>Name – Redirecting</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CO_name — Report local issues</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
 </head>
 <body>
-  <p style="text-align:center;font-family:system-ui;">Redirecting to <a href="login/login.html">Login</a>…</p>
+
+<nav>
+  <div class="nav-inner">
+    <div class="brand">
+      <span class="brand-badge">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-7.2-7-12a7 7 0 0 1 14 0c0 4.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.4"/></svg>
+      </span>
+      CO_name
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="home">Home</button>
+      <button class="tab-btn" data-tab="map">Live Map</button>
+      <button class="tab-btn" data-tab="reports">Recent Reports</button>
+    </div>
+    <div class="nav-actions">
+      <button class="login-btn" id="login-btn">Log in</button>
+      <button class="cta-btn" id="report-cta">Report an Issue</button>
+    </div>
+  </div>
+</nav>
+
+<div class="view active" id="view-home">
+  <div class="hero">
+    <div class="hero-grid"></div>
+    <div class="hero-inner">
+      <div class="pill" id="hero-stat">Be the first to report an issue near you</div>
+      <h1>See a problem on your street?<span>Pin it. Report it.</span></h1>
+      <p>Potholes, overflowing garbage, dead streetlights, waterlogged roads —
+         snap a photo, and CO_name captures your exact location and drops it
+         on a live public map your whole neighborhood can see.</p>
+      <div class="hero-actions">
+        <button class="cta-btn" data-tab="report">Report an Issue</button>
+        <button class="ghost-btn" data-tab="map">View Live Map</button>
+      </div>
+    </div>
+  </div>
+
+  <section class="block">
+    <div class="eyebrow">How it works</div>
+    <h2>Three steps, under a minute</h2>
+    <div class="steps" style="margin-top:22px;">
+      <div class="step-card">
+        <div class="step-icon">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="14" r="3.5"/></svg>
+        </div>
+        <h3>Snap a photo</h3>
+        <p>Take or upload a picture of the pothole, garbage pile, dark streetlight, or flooded road.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-icon">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-7.2-7-12a7 7 0 0 1 14 0c0 4.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.4"/></svg>
+        </div>
+        <h3>Confirm the location</h3>
+        <p>We detect your GPS position automatically — adjust the pin on the map if it's slightly off.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-icon">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg>
+        </div>
+        <h3>Submit it</h3>
+        <p>Your report appears instantly on the live public map for your neighborhood to see.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="row-between">
+      <div>
+        <div class="eyebrow">Fresh from the neighborhood</div>
+        <h2>Recent reports</h2>
+      </div>
+      <a class="link-arrow" href="#" data-tab="reports">See all reports &rarr;</a>
+    </div>
+    <div id="home-feed"></div>
+  </section>
+</div>
+
+<div class="view" id="view-report">
+  <div class="form-wrap" id="report-form-wrap">
+    <div class="eyebrow">New report</div>
+    <h2 style="font-size:30px;margin-top:6px;">What's the issue?</h2>
+    <p style="color:rgba(14,31,28,0.6);margin-top:8px;">Fill in the details below — it takes less than a minute.</p>
+
+    <form id="report-form" style="margin-top:26px;">
+      <div class="field">
+        <label>Category</label>
+        <div class="cat-chips" id="cat-chips"></div>
+        <p class="error-txt" id="err-category" style="display:none;"></p>
+      </div>
+
+      <div class="field">
+        <label>Photo</label>
+        <div id="photo-area">
+          <label for="photo-input" class="dropzone">
+            <div class="dz-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="14" r="3.5"/></svg>
+            </div>
+            <span style="font-weight:600;font-size:14px;">Tap to add a photo</span>
+            <span style="font-size:12px;color:rgba(11,53,50,0.4);">JPG or PNG, up to a few MB</span>
+          </label>
+          <input type="file" id="photo-input" accept="image/*" style="display:none;" />
+        </div>
+        <p class="error-txt" id="err-photo" style="display:none;"></p>
+      </div>
+
+      <div class="field">
+        <label>Description <span style="font-weight:400;color:rgba(11,53,50,0.4);">(optional)</span></label>
+        <textarea id="desc-input" rows="3" maxlength="280" placeholder="Anything that helps — e.g. 'Near the bus stop, blocking one lane.'"></textarea>
+        <p class="char-count"><span id="char-count">0</span>/280</p>
+      </div>
+
+      <div class="field">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <label style="margin:0;">Location</label>
+          <button type="button" class="use-loc-btn" id="detect-loc-btn">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:4px;"><path d="M12 21s-7-7.2-7-12a7 7 0 0 1 14 0c0 4.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.4"/></svg>
+            Use current location
+          </button>
+        </div>
+        <div id="geo-status"></div>
+        <div id="picker-map"></div>
+        <p class="coord-txt" id="coord-txt">--</p>
+        <p class="error-txt" id="err-location" style="display:none;"></p>
+      </div>
+
+      <button type="submit" class="submit-btn" id="submit-btn">Submit Report</button>
+    </form>
+  </div>
+
+  <div class="success-box" id="success-box" style="display:none;">
+    <div class="success-icon">
+      <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+    </div>
+    <h2>Report submitted</h2>
+    <p>Thanks for helping your neighborhood. Your report is now live on the map with an "Open" status.</p>
+    <div class="success-actions">
+      <button class="cta-btn" data-tab="map" style="padding:11px 22px;">View on map</button>
+      <button class="secondary-btn" id="report-another-btn">Report another</button>
+    </div>
+  </div>
+</div>
+
+<div class="view" id="view-map">
+  <div class="map-toolbar" id="map-filters"></div>
+  <div id="main-map"></div>
+</div>
+
+<div class="view" id="view-reports">
+  <section class="block">
+    <div class="eyebrow">Community feed</div>
+    <h2>All reports</h2>
+    <p style="color:rgba(14,31,28,0.6);margin:8px 0 26px;">Every issue reported in this session, newest first.</p>
+    <div id="reports-feed"></div>
+  </section>
+</div>
+
+<footer>For Development Of Nation</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const CATEGORIES = {
+  pothole: {
+    label:"Pothole",
+    color:"#c97e11",
+    icon:'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3L2 20h20L12 3z"/><line x1="12" y1="10" x2="12" y2="14"/></svg>'
+  },
+  garbage: {
+    label:"Garbage",
+    color:"#5c8a3a",
+    icon:'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13"/><path d="M9 7V4h6v3"/></svg>'
+  },
+  streetlight: {
+    label:"Streetlight",
+    color:"#d1a11c",
+    icon:'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1v.2h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/></svg>'
+  },
+  waterlogging: {
+    label:"Waterlogging",
+    color:"#1f7a9e",
+    icon:'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2s-5 4-5 9a5 5 0 0 0 10 0c0-5-5-9-5-9z"/></svg>'
+  },
+  other: {
+    label:"Other",
+    color:"#6b6f76",
+    icon:'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>'
+  }
+};
+
+const FALLBACK_CENTER = [28.6139, 77.2090];
+
+let reports = [
+  { id:"seed-1", category:"pothole", description:"Deep pothole near the market crossing.", photo:"images/pothole.jpg", lat: 28.6139, lng: 77.2090, status:"open", createdAt: Date.now() - 1000*60*60*5 },
+  { id:"seed-2", category:"garbage", description:"Garbage not collected for over a week.", photo:"images/garbage.jpg", lat: 28.6155, lng: 77.2145, status:"open", createdAt: Date.now() - 1000*60*60*26 },
+  { id:"seed-3", category:"streetlight", description:"Streetlight has been out for days.", photo:"images/streetlight.jpg", lat: 28.6105, lng: 77.2050, status:"open", createdAt: Date.now() - 1000*60*30 },
+  { id:"seed-4", category:"waterlogging", description:"Road waterlogged after last night's rain, hard to cross on foot.", photo:"images/waterlogging.jpg", lat: 28.6172, lng: 77.2080, status:"open", createdAt: Date.now() - 1000*60*60*3 },
+  { id:"seed-5", category:"garbage", description:"Overflowing garbage bin attracting stray animals.", photo:"images/garbage2.jpg", lat: 28.6120, lng: 77.2165, status:"open", createdAt: Date.now() - 1000*60*60*50 },
+  { id:"seed-6", category:"pothole", description:"Large pothole widening after recent traffic, needs urgent fix.", photo:"images/pothole.jpg", lat: 28.6088, lng: 77.2110, status:"open", createdAt: Date.now() - 1000*60*60*80 },
+  { id:"seed-7", category:"other", description:"Broken park bench with exposed nails, unsafe to sit on.", photo:"images/other.jpg", lat: 28.6145, lng: 77.2030, status:"open", createdAt: Date.now() - 1000*60*60*12 },
+  { id:"seed-8", category:"streetlight", description:"Flickering streetlight near the school gate, needs replacement.", photo:"images/streetlight.jpg", lat: 28.6160, lng: 77.2200, status:"open", createdAt: Date.now() - 1000*60*60*70 }
+];
+
+let mainMap, pickerMap, pickerMarker;
+let activeFilters = new Set(Object.keys(CATEGORIES));
+let selectedCategory = null;
+let selectedPhoto = null;
+let pickedCoords = [FALLBACK_CENTER[0], FALLBACK_CENTER[1]];
+let manuallySet = false;
+let isLoggedIn = sessionStorage.getItem("CO_name_logged") === "true";
+
+function timeAgo(ts){
+  const s = Math.floor((Date.now() - ts) / 1000);
+  const steps = [[60,"second"],[60,"minute"],[24,"hour"],[7,"day"],[4.345,"week"],[12,"month"]];
+  let v = s;
+  for(const [limit, unit] of steps){
+    if(v < limit){ const r = Math.max(1, Math.floor(v)); return r + " " + unit + (r===1?"":"s") + " ago"; }
+    v = v / limit;
+  }
+  return "a while ago";
+}
+function formatDate(ts){
+  return new Date(ts).toLocaleString(undefined, { day:"numeric", month:"short", year:"numeric", hour:"numeric", minute:"2-digit" });
+}
+
+function pinIcon(color, iconHTML){
+  return L.divIcon({
+    html: `<div class="civic-pin" style="background:${color}"><span>${iconHTML}</span></div>`,
+    className:"", iconSize:[30,30], iconAnchor:[15,27], popupAnchor:[0,-24]
+  });
+}
+
+function reportCardHTML(r){
+  const meta = CATEGORIES[r.category];
+  return `<div class="card">
+    <img src="${r.photo}" alt="${meta.label} photo" />
+    <div class="cat-tag">${meta.icon} ${meta.label}</div>
+    <div class="card-body">
+      <div class="badge-row"><span class="status-pill">Open</span><span class="time-txt">${timeAgo(r.createdAt)}</span></div>
+      <p class="card-desc">${r.description || '<i style="color:rgba(11,53,50,0.4);">No description provided.</i>'}</p>
+      <p class="time-txt">${r.lat.toFixed(4)}, ${r.lng.toFixed(4)}</p>
+    </div>
+  </div>`;
+}
+
+function renderFeeds(){
+  const sorted = [...reports].sort((a,b)=>b.createdAt-a.createdAt);
+  const homeFeed = document.getElementById("home-feed");
+  const recent = sorted.slice(0,6);
+  homeFeed.innerHTML = recent.length ? `<div class="grid-cards">${recent.map(reportCardHTML).join("")}</div>` :
+    `<div class="empty"><h3>No reports yet</h3><p>Your neighborhood's map is empty. Be the first to flag an issue.</p></div>`;
+
+  const reportsFeed = document.getElementById("reports-feed");
+  reportsFeed.innerHTML = sorted.length ? `<div class="grid-cards">${sorted.map(reportCardHTML).join("")}</div>` :
+    `<div class="empty"><h3>No reports yet</h3><p>Once issues are reported, they'll show up here too.</p></div>`;
+
+  document.getElementById("hero-stat").textContent =
+    reports.length > 0 ? `${reports.length} issue${reports.length===1?"":"s"} reported so far` : "Be the first to report an issue near you";
+}
+
+function popupHTML(r){
+  const meta = CATEGORIES[r.category];
+  return `<img class="popup-img" src="${r.photo}" alt="${meta.label} photo"/>
+    <div class="popup-body">
+      <div class="popup-title-row">
+        <span class="popup-cat">${meta.icon} ${meta.label}</span>
+        <span class="popup-status">Open</span>
+      </div>
+      <p class="popup-desc">${r.description || "No description provided."}</p>
+      <p class="popup-time">${formatDate(r.createdAt)}</p>
+    </div>`;
+}
+
+function renderMainMap(){
+  if(!mainMap){
+    mainMap = L.map("main-map").setView(FALLBACK_CENTER, 13);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(mainMap);
+    mainMap._markerLayer = L.layerGroup().addTo(mainMap);
+  }
+  mainMap._markerLayer.clearLayers();
+  reports.filter(r => activeFilters.has(r.category)).forEach(r => {
+    const meta = CATEGORIES[r.category];
+    L.marker([r.lat, r.lng], { icon: pinIcon(meta.color, meta.icon) })
+      .bindPopup(popupHTML(r))
+      .addTo(mainMap._markerLayer);
+  });
+  setTimeout(()=>mainMap.invalidateSize(), 50);
+}
+
+function renderMapFilters(){
+  const box = document.getElementById("map-filters");
+  box.innerHTML = `<span class="filter-label">Filter:</span>` +
+    Object.entries(CATEGORIES).map(([key, meta]) => {
+      const active = activeFilters.has(key);
+      return `<button class="filter-chip ${active?'active':''}" data-cat="${key}"
+        style="${active ? 'background:'+meta.color+';color:white;border-color:transparent' : ''}">
+        ${meta.icon} ${meta.label}</button>`;
+    }).join("") + `<span class="filter-count" id="filter-count"></span>`;
+
+  document.querySelectorAll(".filter-chip").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const cat = btn.dataset.cat;
+      if(activeFilters.has(cat)) activeFilters.delete(cat);
+      else activeFilters.add(cat);
+      renderMapFilters();
+      renderMainMap();
+    });
+  });
+
+  const count = reports.filter(r => activeFilters.has(r.category)).length;
+  document.getElementById("filter-count").textContent = count + " of " + reports.length + " shown";
+}
+
+function renderCatChips(){
+  const box = document.getElementById("cat-chips");
+  box.innerHTML = Object.entries(CATEGORIES).map(([key, meta]) => {
+    const sel = selectedCategory === key;
+    return `<button type="button" class="cat-chip ${sel?'selected':''}" data-cat="${key}"
+      style="${sel ? 'background:'+meta.color : ''}">${meta.icon} ${meta.label}</button>`;
+  }).join("");
+  box.querySelectorAll(".cat-chip").forEach(btn => {
+    btn.addEventListener("click", () => {
+      selectedCategory = btn.dataset.cat;
+      document.getElementById("err-category").style.display = "none";
+      renderCatChips();
+    });
+  });
+}
+
+function resizeImage(file){
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Could not read that file."));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("Could not process that image."));
+      img.onload = () => {
+        let { width, height } = img;
+        const maxDim = 900;
+        if(width > height && width > maxDim){ height = Math.round(height*maxDim/width); width = maxDim; }
+        else if(height > maxDim){ width = Math.round(width*maxDim/height); height = maxDim; }
+        const canvas = document.createElement("canvas");
+        canvas.width = width; canvas.height = height;
+        canvas.getContext("2d").drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL("image/jpeg", 0.75));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function renderPhotoArea(){
+  const area = document.getElementById("photo-area");
+  if(selectedPhoto){
+    area.innerHTML = `<div class="photo-preview"><img src="${selectedPhoto}" alt="Preview"/>
+      <button type="button" class="remove-photo" id="remove-photo-btn">&times;</button></div>`;
+    document.getElementById("remove-photo-btn").addEventListener("click", () => {
+      selectedPhoto = null; renderPhotoArea();
+    });
+  } else {
+    area.innerHTML = `<label for="photo-input" class="dropzone">
+        <div class="dz-icon">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="14" r="3.5"/></svg>
+        </div>
+        <span style="font-weight:600;font-size:14px;">Tap to add a photo</span>
+        <span style="font-size:12px;color:rgba(11,53,50,0.4);">JPG or PNG, up to a few MB</span>
+      </label>
+      <input type="file" id="photo-input" accept="image/*" style="display:none;" />`;
+    document.getElementById("photo-input").addEventListener("change", handlePhotoChange);
+  }
+}
+
+async function handlePhotoChange(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  if(!file.type.startsWith("image/")){
+    document.getElementById("err-photo").textContent = "Please choose an image file.";
+    document.getElementById("err-photo").style.display = "block";
+    return;
+  }
+  document.getElementById("err-photo").style.display = "none";
+  try{
+    selectedPhoto = await resizeImage(file);
+    renderPhotoArea();
+  }catch(err){
+    document.getElementById("err-photo").textContent = err.message;
+    document.getElementById("err-photo").style.display = "block";
+  }
+}
+
+function ensurePickerMap(){
+  if(pickerMap) return;
+  pickerMap = L.map("picker-map", { scrollWheelZoom:false }).setView(pickedCoords, 15);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution: '&copy; OpenStreetMap contributors'
+  }).addTo(pickerMap);
+  pickerMarker = L.marker(pickedCoords, { draggable:true, icon: pinIcon("#15746c", '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-7.2-7-12a7 7 0 0 1 14 0c0 4.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.4"/></svg>') }).addTo(pickerMap);
+  pickerMarker.on("dragend", () => {
+    const pos = pickerMarker.getLatLng();
+    pickedCoords = [pos.lat, pos.lng]; manuallySet = true;
+    updateCoordText();
+  });
+  pickerMap.on("click", (e) => {
+    pickedCoords = [e.latlng.lat, e.latlng.lng]; manuallySet = true;
+    pickerMarker.setLatLng(pickedCoords);
+    updateCoordText();
+  });
+  setTimeout(()=>pickerMap.invalidateSize(), 50);
+}
+
+function updateCoordText(){
+  document.getElementById("coord-txt").textContent =
+    pickedCoords[0].toFixed(5) + ", " + pickedCoords[1].toFixed(5);
+}
+
+function detectLocation(){
+  const statusBox = document.getElementById("geo-status");
+  if(!("geolocation" in navigator)){
+    statusBox.innerHTML = `<p class="status-line warn">&#9888; Location isn't available here. Tap the map to drop a pin manually.</p>`;
+    return;
+  }
+  statusBox.innerHTML = `<p class="status-line info">&#8635; Detecting your GPS location…</p>`;
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      pickedCoords = [pos.coords.latitude, pos.coords.longitude];
+      manuallySet = false;
+      if(pickerMap){ pickerMap.setView(pickedCoords, 16); pickerMarker.setLatLng(pickedCoords); }
+      updateCoordText();
+      statusBox.innerHTML = `<p class="status-line info">&#128205; Location detected — drag the pin below if it's not quite right.</p>`;
+    },
+    () => {
+      statusBox.innerHTML = `<p class="status-line warn">&#9888; Couldn't detect your location. Tap the map to drop a pin manually.</p>`;
+    },
+    { enableHighAccuracy:true, timeout:10000 }
+  );
+}
+
+function resetForm(){
+  selectedCategory = null; selectedPhoto = null; manuallySet = false;
+  document.getElementById("desc-input").value = "";
+  document.getElementById("char-count").textContent = "0";
+  renderCatChips(); renderPhotoArea();
+  document.getElementById("err-category").style.display = "none";
+  document.getElementById("err-photo").style.display = "none";
+  document.getElementById("err-location").style.display = "none";
+  document.getElementById("report-form-wrap").style.display = "block";
+  document.getElementById("success-box").style.display = "none";
+  detectLocation();
+}
+
+function switchTab(tab){
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  document.getElementById("view-"+tab).classList.add("active");
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  if(tab === "map"){ renderMapFilters(); renderMainMap(); }
+  if(tab === "reports"){ renderFeeds(); }
+  if(tab === "report"){ ensurePickerMap(); setTimeout(()=>pickerMap && pickerMap.invalidateSize(), 60); }
+}
+
+// Handle login redirect
+const loginBtn = document.getElementById("login-btn");
+const reportCta = document.getElementById("report-cta");
+
+function updateLoginState(){
+  if(isLoggedIn){
+    loginBtn.textContent = "Log out";
+    loginBtn.addEventListener("click", () => {
+      sessionStorage.removeItem("CO_name_logged");
+      window.location.reload();
+    });
+  } else {
+    loginBtn.textContent = "Log in";
+    loginBtn.addEventListener("click", () => {
+      window.location.href = "login/login.html";
+    });
+  }
+}
+
+updateLoginState();
+
+function handleReportClick(e){
+  if(!isLoggedIn){
+    e.preventDefault();
+    window.location.href = "login/login.html";
+  }
+}
+
+document.querySelectorAll("[data-tab]").forEach(el => {
+  el.addEventListener("click", (e) => {
+    e.preventDefault();
+    const tab = el.dataset.tab;
+    if(tab === "report" && !isLoggedIn){
+      window.location.href = "login/login.html";
+      return;
+    }
+    switchTab(tab);
+  });
+});
+
+reportCta.addEventListener("click", handleReportClick);
+
+document.getElementById("report-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  let ok = true;
+  if(!selectedCategory){ document.getElementById("err-category").textContent = "Choose a category for this issue.";
+    document.getElementById("err-category").style.display = "block"; ok = false; }
+  if(!selectedPhoto){ document.getElementById("err-photo").textContent = "A photo helps verify the issue — please add one.";
+    document.getElementById("err-photo").style.display = "block"; ok = false; }
+  if(!pickedCoords){ document.getElementById("err-location").textContent = "Please set a location on the map.";
+    document.getElementById("err-location").style.display = "block"; ok = false; }
+  if(!ok) return;
+
+  reports.unshift({
+    id: "r-" + Date.now(), category: selectedCategory,
+    description: document.getElementById("desc-input").value.trim(),
+    photo: selectedPhoto, lat: pickedCoords[0], lng: pickedCoords[1],
+    status:"open", createdAt: Date.now()
+  });
+
+  document.getElementById("report-form-wrap").style.display = "none";
+  document.getElementById("success-box").style.display = "block";
+  renderFeeds();
+});
+
+document.getElementById("desc-input").addEventListener("input", (e) => {
+  document.getElementById("char-count").textContent = e.target.value.length;
+});
+
+renderCatChips();
+renderPhotoArea();
+renderFeeds();
+switchTab("home");
+</script>
 </body>
 </html>

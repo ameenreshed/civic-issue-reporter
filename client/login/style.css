@@ -1,18 +1,26 @@
-/* ------------------------------------------------------------------
-   CityFix Auth Pages – Unified Style
-   Copy & paste this file into css/style.css
-------------------------------------------------------------------- */
+
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap');
 
 :root {
-  --navy: #1C2B45;
-  --navy-light: #2E4468;
-  --concrete: #EDEBE4;
-  --concrete-dark: #D8D4C8;
-  --paper: #FAF9F5;
-  --ink: #20242C;
-  --muted: #6B7280;
-  --amber: #E2831A;
-  --amber-dark: #B96A12;
+  --teal-950: #062120;
+  --teal-900: #0b3532;
+  --teal-800: #0f4b47;
+  --teal-700: #125e58;
+  --teal-600: #15746c;
+  --teal-500: #1f9186;
+  --teal-300: #71cec0;
+  --teal-100: #d3f1ec;
+  --teal-50: #eefaf8;
+  --signal-400: #f5b241;
+  --signal-500: #eb9a1e;
+  --signal-600: #c97e11;
+  --paper: #f6f7f5;
+  --concrete: #edebe4;
+  --concrete-dark: #d8d4c8;
+  --ink: #0e1f1c;
+  --muted: #6b7280;
+  --danger: #d64545;
+  --success: #2f6b45;
 }
 
 * {
@@ -22,7 +30,7 @@
 }
 
 body {
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: 'Inter', sans-serif;
   background: var(--concrete);
   color: var(--ink);
   min-height: 100vh;
@@ -32,14 +40,40 @@ body {
   padding: 20px;
 }
 
-/* ---------- Login / Register / Forgot Card ---------- */
+.back-btn {
+  position: fixed;
+  top: 20px;
+  left: 20px;
+  z-index: 100;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: white;
+  border: 1px solid var(--concrete-dark);
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--teal-900);
+  text-decoration: none;
+  transition: background 0.2s, transform 0.1s;
+}
+
+.back-btn:hover {
+  background: var(--teal-50);
+}
+
+.back-btn:active {
+  transform: scale(0.97);
+}
+
 .auth-card {
   background: var(--paper);
   border-radius: 20px;
   padding: 32px 26px;
   max-width: 380px;
   width: 100%;
-  box-shadow: 0 10px 30px rgba(28,43,69,0.14);
+  box-shadow: 0 1px 2px rgba(11,53,50,0.06), 0 8px 24px -12px rgba(11,53,50,0.15);
 }
 
 .auth-logo {
@@ -54,18 +88,19 @@ body {
   width: 46px;
   height: 46px;
   border-radius: 12px;
-  background: var(--amber);
+  background: var(--signal-500);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--navy);
+  color: var(--teal-950);
 }
 
 .auth-title {
-  font-weight: 800;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
   font-size: 21px;
   letter-spacing: -0.02em;
-  color: var(--navy);
+  color: var(--teal-950);
 }
 
 .auth-tagline {
@@ -74,7 +109,6 @@ body {
   text-align: center;
 }
 
-/* ---------- Form Fields ---------- */
 .field-group {
   margin-bottom: 16px;
 }
@@ -115,26 +149,32 @@ body {
   min-width: 0;
 }
 
-/* ---------- Buttons ---------- */
+.input-wrap input:focus {
+  outline: none;
+}
+
 .btn-primary {
   width: 100%;
   padding: 12px;
   border: none;
   border-radius: 999px;
-  background: var(--amber);
-  color: var(--navy);
+  background: var(--signal-500);
+  color: var(--teal-950);
   font-weight: 700;
   font-size: 14px;
   cursor: pointer;
   margin-top: 4px;
-  transition: opacity 0.15s ease;
+  transition: background 0.2s, opacity 0.2s, transform 0.1s;
 }
 
 .btn-primary:hover {
-  opacity: 0.92;
+  background: var(--signal-400);
 }
 
-/* ---------- Footer Links ---------- */
+.btn-primary:active {
+  transform: scale(0.97);
+}
+
 .auth-footer {
   font-size: 12px;
   color: var(--muted);
@@ -144,18 +184,17 @@ body {
 }
 
 .auth-footer a {
-  color: var(--navy);
+  color: var(--teal-700);
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 
 .auth-footer a:hover {
-  color: var(--amber-dark);
+  color: var(--signal-600);
 }
 
-/* ---------- Focus Visibility ---------- */
 *:focus-visible {
-  outline: 2px solid var(--navy-light);
+  outline: 2px solid var(--teal-500);
   outline-offset: 2px;
 }
