@@ -665,7 +665,6 @@ h1, h2, h3 {
   margin: 4px 0 0 0;
 }
 
-/* ---------- Support Page ---------- */
 .support-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -705,7 +704,6 @@ h1, h2, h3 {
   margin: 0 auto 12px;
 }
 
-/* ---------- Toast ---------- */
 .toast {
   position: fixed;
   bottom: 20px;
@@ -729,7 +727,6 @@ h1, h2, h3 {
   transform: translateX(-50%) translateY(-10px);
 }
 
-/* Responsive */
 @media (max-width: 720px) {
   .nav-links {
     display: none;
