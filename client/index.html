@@ -9,7 +9,7 @@
 </head>
 <body>
 
-<nav>
+<nav class="main-nav">
   <div class="nav-inner">
     <div class="brand">
       <span class="brand-badge">
@@ -17,10 +17,17 @@
       </span>
       CO_name
     </div>
-    <div class="tabs">
+    <button class="menu-toggle" id="menuToggle" aria-label="Menu">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <div class="tabs" id="tabs">
       <button class="tab-btn active" data-tab="home">Home</button>
       <button class="tab-btn" data-tab="map">Live Map</button>
       <button class="tab-btn" data-tab="reports">Recent Reports</button>
+      <div class="mobile-actions">
+        <button class="login-btn" id="mobile-login-btn">Log in</button>
+        <button class="cta-btn" id="mobile-report-btn">Report an Issue</button>
+      </div>
     </div>
     <div class="nav-actions">
       <button class="login-btn" id="login-btn">Log in</button>
@@ -48,7 +55,7 @@
   <section class="block">
     <div class="eyebrow">How it works</div>
     <h2>Three steps, under a minute</h2>
-    <div class="steps" style="margin-top:22px;">
+    <div class="steps">
       <div class="step-card">
         <div class="step-icon">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="14" r="3.5"/></svg>
@@ -88,10 +95,10 @@
 <div class="view" id="view-report">
   <div class="form-wrap" id="report-form-wrap">
     <div class="eyebrow">New report</div>
-    <h2 style="font-size:30px;margin-top:6px;">What's the issue?</h2>
-    <p style="color:rgba(14,31,28,0.6);margin-top:8px;">Fill in the details below — it takes less than a minute.</p>
+    <h2>What's the issue?</h2>
+    <p class="subtitle">Fill in the details below — it takes less than a minute.</p>
 
-    <form id="report-form" style="margin-top:26px;">
+    <form id="report-form">
       <div class="field">
         <label>Category</label>
         <div class="cat-chips" id="cat-chips"></div>
@@ -105,8 +112,8 @@
             <div class="dz-icon">
               <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="14" r="3.5"/></svg>
             </div>
-            <span style="font-weight:600;font-size:14px;">Tap to add a photo</span>
-            <span style="font-size:12px;color:rgba(11,53,50,0.4);">JPG or PNG, up to a few MB</span>
+            <span>Tap to add a photo</span>
+            <span class="dz-hint">JPG or PNG, up to a few MB</span>
           </label>
           <input type="file" id="photo-input" accept="image/*" style="display:none;" />
         </div>
@@ -114,16 +121,16 @@
       </div>
 
       <div class="field">
-        <label>Description <span style="font-weight:400;color:rgba(11,53,50,0.4);">(optional)</span></label>
+        <label>Description <span class="optional">(optional)</span></label>
         <textarea id="desc-input" rows="3" maxlength="280" placeholder="Anything that helps — e.g. 'Near the bus stop, blocking one lane.'"></textarea>
         <p class="char-count"><span id="char-count">0</span>/280</p>
       </div>
 
       <div class="field">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-          <label style="margin:0;">Location</label>
+        <div class="loc-head">
+          <label>Location</label>
           <button type="button" class="use-loc-btn" id="detect-loc-btn">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:4px;"><path d="M12 21s-7-7.2-7-12a7 7 0 0 1 14 0c0 4.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.4"/></svg>
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-7.2-7-12a7 7 0 0 1 14 0c0 4.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.4"/></svg>
             Use current location
           </button>
         </div>
@@ -144,7 +151,7 @@
     <h2>Report submitted</h2>
     <p>Thanks for helping your neighborhood. Your report is now live on the map with an "Open" status.</p>
     <div class="success-actions">
-      <button class="cta-btn" data-tab="map" style="padding:11px 22px;">View on map</button>
+      <button class="cta-btn" data-tab="map">View on map</button>
       <button class="secondary-btn" id="report-another-btn">Report another</button>
     </div>
   </div>
@@ -159,7 +166,7 @@
   <section class="block">
     <div class="eyebrow">Community feed</div>
     <h2>All reports</h2>
-    <p style="color:rgba(14,31,28,0.6);margin:8px 0 26px;">Every issue reported in this session, newest first.</p>
+    <p class="subtitle">Every issue reported in this session, newest first.</p>
     <div id="reports-feed"></div>
   </section>
 </div>
@@ -169,31 +176,11 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 const CATEGORIES = {
-  pothole: {
-    label:"Pothole",
-    color:"#c97e11",
-    icon:'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3L2 20h20L12 3z"/><line x1="12" y1="10" x2="12" y2="14"/></svg>'
-  },
-  garbage: {
-    label:"Garbage",
-    color:"#5c8a3a",
-    icon:'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13"/><path d="M9 7V4h6v3"/></svg>'
-  },
-  streetlight: {
-    label:"Streetlight",
-    color:"#d1a11c",
-    icon:'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1v.2h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/></svg>'
-  },
-  waterlogging: {
-    label:"Waterlogging",
-    color:"#1f7a9e",
-    icon:'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2s-5 4-5 9a5 5 0 0 0 10 0c0-5-5-9-5-9z"/></svg>'
-  },
-  other: {
-    label:"Other",
-    color:"#6b6f76",
-    icon:'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>'
-  }
+  pothole: { label:"Pothole", color:"#c97e11", icon:'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3L2 20h20L12 3z"/><line x1="12" y1="10" x2="12" y2="14"/></svg>' },
+  garbage: { label:"Garbage", color:"#5c8a3a", icon:'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13"/><path d="M9 7V4h6v3"/></svg>' },
+  streetlight: { label:"Streetlight", color:"#d1a11c", icon:'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1v.2h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/></svg>' },
+  waterlogging: { label:"Waterlogging", color:"#1f7a9e", icon:'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2s-5 4-5 9a5 5 0 0 0 10 0c0-5-5-9-5-9z"/></svg>' },
+  other: { label:"Other", color:"#6b6f76", icon:'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>' }
 };
 
 const FALLBACK_CENTER = [28.6139, 77.2090];
@@ -245,7 +232,7 @@ function reportCardHTML(r){
     <div class="cat-tag">${meta.icon} ${meta.label}</div>
     <div class="card-body">
       <div class="badge-row"><span class="status-pill">Open</span><span class="time-txt">${timeAgo(r.createdAt)}</span></div>
-      <p class="card-desc">${r.description || '<i style="color:rgba(11,53,50,0.4);">No description provided.</i>'}</p>
+      <p class="card-desc">${r.description || '<i>No description provided.</i>'}</p>
       <p class="time-txt">${r.lat.toFixed(4)}, ${r.lng.toFixed(4)}</p>
     </div>
   </div>`;
@@ -373,8 +360,8 @@ function renderPhotoArea(){
         <div class="dz-icon">
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="14" r="3.5"/></svg>
         </div>
-        <span style="font-weight:600;font-size:14px;">Tap to add a photo</span>
-        <span style="font-size:12px;color:rgba(11,53,50,0.4);">JPG or PNG, up to a few MB</span>
+        <span>Tap to add a photo</span>
+        <span class="dz-hint">JPG or PNG, up to a few MB</span>
       </label>
       <input type="file" id="photo-input" accept="image/*" style="display:none;" />`;
     document.getElementById("photo-input").addEventListener("change", handlePhotoChange);
@@ -466,35 +453,59 @@ function switchTab(tab){
   if(tab === "map"){ renderMapFilters(); renderMainMap(); }
   if(tab === "reports"){ renderFeeds(); }
   if(tab === "report"){ ensurePickerMap(); setTimeout(()=>pickerMap && pickerMap.invalidateSize(), 60); }
+  closeMobileMenu();
 }
 
-// Handle login redirect
+const menuToggle = document.getElementById("menuToggle");
+const tabs = document.getElementById("tabs");
+function closeMobileMenu(){
+  tabs.classList.remove("open");
+  menuToggle.classList.remove("active");
+}
+menuToggle.addEventListener("click", () => {
+  tabs.classList.toggle("open");
+  menuToggle.classList.toggle("active");
+});
+
 const loginBtn = document.getElementById("login-btn");
 const reportCta = document.getElementById("report-cta");
+const mobileLoginBtn = document.getElementById("mobile-login-btn");
+const mobileReportBtn = document.getElementById("mobile-report-btn");
 
 function updateLoginState(){
   if(isLoggedIn){
     loginBtn.textContent = "Log out";
-    loginBtn.addEventListener("click", () => {
+    mobileLoginBtn.textContent = "Log out";
+    const logoutHandler = () => {
       sessionStorage.removeItem("CO_name_logged");
       window.location.reload();
-    });
+    };
+    loginBtn.addEventListener("click", logoutHandler);
+    mobileLoginBtn.addEventListener("click", logoutHandler);
   } else {
     loginBtn.textContent = "Log in";
-    loginBtn.addEventListener("click", () => {
+    mobileLoginBtn.textContent = "Log in";
+    const loginHandler = () => {
       window.location.href = "login/login.html";
-    });
+    };
+    loginBtn.addEventListener("click", loginHandler);
+    mobileLoginBtn.addEventListener("click", loginHandler);
   }
 }
 
 updateLoginState();
 
 function handleReportClick(e){
+  e.preventDefault();
   if(!isLoggedIn){
-    e.preventDefault();
     window.location.href = "login/login.html";
+  } else {
+    switchTab("report");
   }
 }
+
+reportCta.addEventListener("click", handleReportClick);
+mobileReportBtn.addEventListener("click", handleReportClick);
 
 document.querySelectorAll("[data-tab]").forEach(el => {
   el.addEventListener("click", (e) => {
@@ -507,8 +518,6 @@ document.querySelectorAll("[data-tab]").forEach(el => {
     switchTab(tab);
   });
 });
-
-reportCta.addEventListener("click", handleReportClick);
 
 document.getElementById("report-form").addEventListener("submit", (e) => {
   e.preventDefault();
