@@ -8,29 +8,31 @@
 </head>
 <body>
 
-<header class="dashboard-header">
-  <div class="header-inner">
+<nav class="user-nav">
+  <div class="nav-inner">
     <div class="brand">
       <span class="brand-badge">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-7.2-7-12a7 7 0 0 1 14 0c0 4.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.4"/></svg>
       </span>
       Civil Fix
     </div>
-    <nav class="nav-links">
+    <button class="menu-toggle" id="menuToggle" aria-label="Menu">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <div class="nav-links" id="navLinks">
       <a href="index.html" class="nav-link">Report</a>
       <a href="history.html" class="nav-link active">Complaint History</a>
       <a href="support.html" class="nav-link">Support</a>
-    </nav>
-    <div class="user-actions">
-      <span style="font-size:14px;color:rgba(255,255,255,0.8);">user@example.com</span>
-      <a href="../../index.html" class="logout-btn">Log out</a>
+      <a href="../../login/logout.html" class="mobile-logout-btn">Logout</a>
+    </div>
+    <div class="nav-actions">
+      <span style="font-size:14px;color:rgba(255,255,255,0.8);" id="userEmail">user@example.com</span>
+      <a href="../../login/logout.html" class="logout-btn">Logout</a>
     </div>
   </div>
-</header>
+</nav>
 
-<div class="user-bar">Logged in as <strong>user@example.com</strong></div>
-
-<main class="dashboard-main">
+<main class="main-content">
   <div class="wrap">
     <div class="content">
       <div class="search-wrap">
@@ -39,132 +41,92 @@
       </div>
 
       <div class="chips" id="chips"></div>
-
       <div id="list"></div>
       <div id="emptyState" class="empty" style="display:none">
         <div class="icon-circle">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 7 9 4 15 7 21 4 21 17 15 20 9 17 3 20 3 7"/><line x1="9" y1="4" x2="9" y2="17"/><line x1="15" y1="7" x2="15" y2="20"/></svg>
         </div>
-        <p class="title">No reports match</p>
-        <p class="sub">Try a different search term or choose another status.</p>
+        <p class="title">No reports yet</p>
+        <p class="sub">Submit your first report to see it here.</p>
       </div>
     </div>
   </div>
 </main>
 
+<script src="../../categories.js"></script>
 <script>
-  const COLORS = {
-    teal: "#0b3532",
-    concrete: "#edebe4",
-    concreteDark: "#d8d4c8",
-    paper: "#f6f7f5",
-    ink: "#0e1f1c",
-    muted: "#6b7280",
-    amber: "#eb9a1e",
-    pothole: "#c97e11",
-    garbage: "#5c8a3a",
-    streetlight: "#d1a11c",
-    vegetation: "#4c8c5c",
-    vehicle: "#5c6b8a",
-  };
+  if (typeof CATEGORIES === 'undefined') {
+    window.CATEGORIES = {
+      pothole: { label: "Pothole", color: "#c97e11" },
+      garbage: { label: "Garbage", color: "#5c8a3a" },
+      streetlight: { label: "Streetlight", color: "#d1a11c" },
+      waterlogging: { label: "Waterlogging", color: "#1f7a9e" },
+      vegetation: { label: "Overgrown Vegetation", color: "#4c8c5c" },
+      vehicle: { label: "Abandoned Vehicle", color: "#5c6b8a" },
+      other: { label: "Other", color: "#6b6f76" }
+    };
+  }
+
+  const userId = sessionStorage.getItem('user_id');
+  const userEmail = sessionStorage.getItem('user_email');
+  const BASE_URL = '../../';
+
+  if (!userId) {
+    window.location.href = '../../login/login.html';
+  } else {
+    document.getElementById('userEmail').textContent = userEmail;
+  }
 
   const STATUS_STYLES = {
     "Pending": { color: "#c97e11", bg: "#fdf0e0" },
     "In Progress": { color: "#0f4b47", bg: "#d3f1ec" },
     "Resolved": { color: "#2f6b45", bg: "#e4f0e5" },
+    "Transferred": { color: "#1d4ed8", bg: "#e0e7ff" }
   };
 
-  const ICON_PATHS = {
-    pothole: '<path d="M12 3 L22 20 L2 20 Z"/><line x1="12" y1="9" x2="12" y2="13"/><circle cx="12" cy="16.5" r="0.6" fill="currentColor"/>',
-    streetlight: '<circle cx="12" cy="9" r="6"/><rect x="9" y="15" width="6" height="4" rx="1"/><line x1="9" y1="19" x2="15" y2="19"/>',
-    vegetation: '<line x1="12" y1="22" x2="12" y2="12"/><path d="M12,12 C6,12 4,7 4,7 C4,7 9,6 12,12"/><path d="M12,12 C18,12 20,7 20,7 C20,7 15,6 12,12"/>',
-    vehicle: '<rect x="3" y="11" width="18" height="6" rx="2"/><path d="M5,11 L7,6 H17 L19,11"/><circle cx="7.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/>',
-    garbage: '<rect x="5" y="7" width="14" height="13" rx="1"/><line x1="3" y1="7" x2="21" y2="7"/><path d="M9,7 V4 H15 V7"/><line x1="10" y1="11" x2="10" y2="16"/><line x1="14" y1="11" x2="14" y2="16"/>',
-  };
-
-  const ISSUE_TYPES = [
-    { id: "pothole", label: "Pothole", color: COLORS.pothole },
-    { id: "streetlight", label: "Streetlight Out", color: COLORS.streetlight },
-    { id: "vegetation", label: "Overgrown Vegetation", color: COLORS.vegetation },
-    { id: "vehicle", label: "Abandoned Vehicle", color: COLORS.vehicle },
-    { id: "garbage", label: "Garbage Dumping", color: COLORS.garbage },
-  ];
-  const getIssueType = (id) => ISSUE_TYPES.find((t) => t.id === id);
-
-  const STAGES = ["Filed", "In Progress", "Resolved"];
-  const stageIndex = (status) => status === "Resolved" ? 2 : status === "In Progress" ? 1 : 0;
-
-  const REPORTS = [
-    { id: 1, ticket: "CF-0485", type: "garbage", status: "Pending", address: "Riverside Colony",
-      description: "Large pile of dumped construction debris blocking half the footpath near the colony gate.", photo: true,
-      history: [{ stage: "Filed", date: "Aug 28", note: "Report submitted with photo evidence." }] },
-    { id: 2, ticket: "CF-0484", type: "vegetation", status: "Pending", address: "Greenbelt Walkway",
-      description: "Overgrown hedges have swallowed the walking path, forcing pedestrians onto the road.", photo: false,
-      history: [{ stage: "Filed", date: "Aug 27", note: "Report submitted." }] },
-    { id: 3, ticket: "CF-0483", type: "streetlight", status: "Pending", address: "Lakeview Park Entrance",
-      description: "Both lamps at the park entrance have been dark for over a week, making the crossing unsafe at night.", photo: false,
-      history: [{ stage: "Filed", date: "Aug 25", note: "Report submitted." }] },
-    { id: 4, ticket: "CF-0481", type: "pothole", status: "Pending", address: "MG Road & 4th Cross",
-      description: "Deep pothole at the intersection, roughly a foot wide, already causing bikes to swerve.", photo: true,
-      history: [{ stage: "Filed", date: "Aug 24", note: "Report submitted with photo evidence." }] },
-    { id: 5, ticket: "CF-0479", type: "garbage", status: "In Progress", address: "Behind City Market",
-      description: "Illegal dumping site growing behind the market stalls, drawing pests.", photo: true,
-      history: [
-        { stage: "Filed", date: "Aug 20", note: "Report submitted with photo evidence." },
-        { stage: "In Progress", date: "Aug 22", note: "Sanitation crew assigned and dispatched." },
-      ] },
-    { id: 6, ticket: "CF-0475", type: "pothole", status: "In Progress", address: "Station Road Bridge",
-      description: "Multiple potholes across the bridge approach, worsening after recent rain.", photo: false,
-      history: [
-        { stage: "Filed", date: "Aug 14", note: "Report submitted." },
-        { stage: "In Progress", date: "Aug 17", note: "Road crew scheduled for patch repair." },
-      ] },
-    { id: 7, ticket: "CF-0468", type: "streetlight", status: "In Progress", address: "Cross Street & 2nd",
-      description: "Flickering streetlight finally went out completely this week.", photo: false,
-      history: [
-        { stage: "Filed", date: "Aug 10", note: "Report submitted." },
-        { stage: "In Progress", date: "Aug 12", note: "Electrical crew assigned." },
-      ] },
-    { id: 8, ticket: "CF-0460", type: "vehicle", status: "Resolved", address: "Sector 9 Parking Lot",
-      description: "Abandoned sedan with flat tires had been parked in the same spot for over a month.", photo: true,
-      history: [
-        { stage: "Filed", date: "Jul 30", note: "Report submitted with photo evidence." },
-        { stage: "In Progress", date: "Aug 1", note: "Notice tagged, towing scheduled." },
-        { stage: "Resolved", date: "Aug 5", note: "Vehicle towed and lot cleared." },
-      ] },
-    { id: 9, ticket: "CF-0452", type: "pothole", status: "Resolved", address: "Elm Street",
-      description: "Wide pothole outside the elementary school crossing.", photo: false,
-      history: [
-        { stage: "Filed", date: "Jul 20", note: "Report submitted." },
-        { stage: "In Progress", date: "Jul 22", note: "Road crew assigned." },
-        { stage: "Resolved", date: "Jul 28", note: "Patched and repaved." },
-      ] },
-    { id: 10, ticket: "CF-0447", type: "garbage", status: "Resolved", address: "Market Square",
-      description: "Overflowing public bins left uncollected for several days.", photo: false,
-      history: [
-        { stage: "Filed", date: "Jul 10", note: "Report submitted." },
-        { stage: "In Progress", date: "Jul 12", note: "Collection crew notified." },
-        { stage: "Resolved", date: "Jul 16", note: "Bins emptied, pickup schedule corrected." },
-      ] },
-  ];
-
-  const FILTERS = ["All", "Pending", "In Progress", "Resolved"];
-
+  let REPORTS = [];
   let query = "";
   let filter = "All";
-  let openId = null;
+
+  function statusLabel(status) {
+    const map = {
+      'pending': 'Pending',
+      'in_progress': 'In Progress',
+      'resolved': 'Resolved',
+      'transferred': 'Transferred'
+    };
+    return map[status] || status.replace('_', ' ');
+  }
+
+  async function loadReports() {
+    try {
+      const response = await fetch(`../../../server/api/get_reports.php?user_id=${userId}`);
+      const data = await response.json();
+      if (data.success) {
+        REPORTS = data.reports;
+        renderChips();
+        renderList();
+      }
+    } catch (error) {
+      console.error("Failed to load reports:", error);
+    }
+  }
 
   function counts() {
-    const c = { All: REPORTS.length, "Pending": 0, "In Progress": 0, "Resolved": 0 };
-    REPORTS.forEach(r => c[r.status]++);
+    const c = { All: REPORTS.length, "Pending": 0, "In Progress": 0, "Resolved": 0, "Transferred": 0 };
+    REPORTS.forEach(r => {
+      const label = statusLabel(r.status);
+      if (c[label] !== undefined) c[label]++;
+    });
     return c;
   }
 
   function filteredReports() {
     const q = query.trim().toLowerCase();
     return REPORTS.filter(r => {
-      const matchesFilter = filter === "All" || r.status === filter;
-      const matchesQuery = !q || r.address.toLowerCase().includes(q) || r.ticket.toLowerCase().includes(q);
+      const status = statusLabel(r.status);
+      const matchesFilter = filter === "All" || status === filter;
+      const matchesQuery = !q || r.description?.toLowerCase().includes(q) || r.category?.toLowerCase().includes(q);
       return matchesFilter && matchesQuery;
     });
   }
@@ -172,10 +134,11 @@
   function renderChips() {
     const c = counts();
     const el = document.getElementById("chips");
-    el.innerHTML = FILTERS.map(f => `
+    const filters = ["All", "Pending", "In Progress", "Resolved", "Transferred"];
+    el.innerHTML = filters.map(f => `
       <button class="chip ${filter === f ? "active" : ""}" data-filter="${f}">
         ${f}
-        <span class="count">${c[f]}</span>
+        <span class="count">${c[f] || 0}</span>
       </button>
     `).join("");
     el.querySelectorAll(".chip").forEach(btn => {
@@ -187,86 +150,32 @@
     });
   }
 
-  function stepperHTML(status) {
-    const current = stageIndex(status);
-    let html = '<div class="stepper">';
-    STAGES.forEach((stage, i) => {
-      const done = i < current || status === "Resolved";
-      const isCurrent = i === current && status !== "Resolved";
-      const nodeColor = done ? COLORS.teal : (isCurrent ? STATUS_STYLES[status].color : COLORS.concreteDark);
-      const filled = done || isCurrent;
-      const check = status === "Resolved"
-        ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
-        : "";
-      html += `
-        <div class="stage ${isCurrent ? "pulse" : ""}">
-          <div class="node" style="border-color:${nodeColor}; background:${filled ? nodeColor : "white"}; ${isCurrent ? `box-shadow:0 0 0 4px ${STATUS_STYLES[status].bg};` : ""}">${check}</div>
-          <span class="label" style="color:${filled ? COLORS.ink : COLORS.muted}">${stage}</span>
-        </div>`;
-      if (i < STAGES.length - 1) {
-        const connDone = i < current || status === "Resolved";
-        html += `<div class="connector ${connDone ? "done" : ""}"></div>`;
-      }
-    });
-    html += "</div>";
-    return html;
-  }
-
   function cardHTML(r) {
-    const type = getIssueType(r.type);
-    const status = STATUS_STYLES[r.status];
-    const isOpen = openId === r.id;
-
-    let historyHTML = "";
-    if (isOpen) {
-      const items = r.history.map((h, i) => `
-        <div class="history-item">
-          <div class="history-rail">
-            <div class="dot"></div>
-            ${i < r.history.length - 1 ? '<div class="line"></div>' : ""}
-          </div>
-          <div class="history-text">
-            <div class="top">
-              <span class="stage-name">${h.stage}</span>
-              <span class="date">${h.date}</span>
-            </div>
-            <p class="note">${h.note}</p>
-          </div>
-        </div>
-      `).join("");
-
-      historyHTML = `
-        <div class="history-panel">
-          <p class="desc">${r.description}</p>
-          ${r.photo ? `<div class="photo-placeholder"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l1.5-2h5L16 7"/></svg></div>` : ""}
-          <div class="history-list">${items}</div>
-        </div>`;
-    }
+    const status = statusLabel(r.status);
+    const statusStyle = STATUS_STYLES[status] || { color: "#6b7280", bg: "#edebe4" };
+    const catLabel = CATEGORIES[r.category]?.label || r.category.replace('_', ' ');
 
     return `
-      <div class="card ${isOpen ? "open" : ""}">
+      <div class="card">
         <div class="stub">
           <div class="left">
-            <span class="type-icon" style="background:${type.color}">
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">${ICON_PATHS[r.type]}</svg>
+            <span class="type-icon" style="background:#15746c">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/></svg>
             </span>
-            <span class="ticket">#${r.ticket}</span>
+            <span class="ticket">#${r.id}</span>
           </div>
-          <span class="status-badge" style="background:${status.bg}; color:${status.color}">${r.status}</span>
+          <span class="status-badge" style="background:${statusStyle.bg}; color:${statusStyle.color}">${status}</span>
         </div>
-        <button class="card-body" data-toggle="${r.id}">
+        <div class="card-body">
           <div class="row">
             <div>
-              <p class="issue-title">${type.label}</p>
-              <p class="address">${r.address}</p>
+              <p class="issue-title">${catLabel}</p>
+              <p class="address">${r.lat.toFixed(4)}, ${r.lng.toFixed(4)}</p>
+              <p class="time-txt" style="margin-top:4px;">${new Date(r.created_at).toLocaleDateString()}</p>
             </div>
-            <span class="chevron">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-            </span>
+            <a href="complaint-detail.html?id=${r.id}" class="btn btn-sm btn-primary" style="text-decoration:none;white-space:nowrap;">View Details</a>
           </div>
-          ${stepperHTML(r.status)}
-        </button>
-        ${historyHTML}
+        </div>
       </div>`;
   }
 
@@ -274,7 +183,6 @@
     const results = filteredReports();
     const listEl = document.getElementById("list");
     const emptyEl = document.getElementById("emptyState");
-
     if (results.length === 0) {
       listEl.innerHTML = "";
       emptyEl.style.display = "flex";
@@ -282,14 +190,6 @@
     }
     emptyEl.style.display = "none";
     listEl.innerHTML = results.map(cardHTML).join("");
-
-    listEl.querySelectorAll("[data-toggle]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const id = Number(btn.getAttribute("data-toggle"));
-        openId = openId === id ? null : id;
-        renderList();
-      });
-    });
   }
 
   document.getElementById("searchInput").addEventListener("input", (e) => {
@@ -297,8 +197,13 @@
     renderList();
   });
 
-  renderChips();
-  renderList();
+  const menuToggle = document.getElementById("menuToggle");
+  const navLinks = document.getElementById("navLinks");
+  menuToggle.addEventListener("click", () => {
+    navLinks.classList.toggle("open");
+  });
+
+  loadReports();
 </script>
 </body>
 </html>

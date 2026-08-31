@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Civil Fix – Complaint Details</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+</head>
+<body>
+
+<nav class="user-nav">
+  <div class="nav-inner">
+    <div class="brand">
+      <span class="brand-badge">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-7.2-7-12a7 7 0 0 1 14 0c0 4.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.4"/></svg>
+      </span>
+      Civil Fix
+    </div>
+    <button class="menu-toggle" id="menuToggle" aria-label="Menu">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <div class="nav-links" id="navLinks">
+      <a href="index.html" class="nav-link">Report</a>
+      <a href="history.html" class="nav-link">Complaint History</a>
+      <a href="support.html" class="nav-link">Support</a>
+      <a href="../../login/logout.html" class="mobile-logout-btn">Logout</a>
+    </div>
+    <div class="nav-actions">
+      <span style="font-size:14px;color:rgba(255,255,255,0.8);" id="userEmail">user@example.com</span>
+      <a href="../../login/logout.html" class="logout-btn">Logout</a>
+    </div>
+  </div>
+</nav>
+
+<main class="main-content">
+  <div class="page-header">
+    <h1 class="page-title" id="pageTitle">Complaint Detail</h1>
+    <p class="page-subtitle"><a href="history.html" style="color:var(--teal-700);text-decoration:underline;">← Back to Complaint History</a></p>
+  </div>
+
+  <div id="errorBox" class="error-message" style="display:none;"></div>
+
+  <div class="detail-grid">
+    <div class="detail-card">
+      <h3 class="detail-title">Complaint Information</h3>
+      <div class="detail-row"><strong>Category:</strong> <span id="detailCategory">-</span></div>
+      <div class="detail-row"><strong>Status:</strong> <span id="detailStatus" class="badge badge-pending">-</span></div>
+      <div class="detail-row"><strong>Date:</strong> <span id="detailDate">-</span></div>
+      <div class="detail-row"><strong>Location:</strong> <span id="detailLocation">-</span></div>
+      <div class="detail-row"><strong>Description:</strong> <span id="detailDesc">-</span></div>
+    </div>
+
+    <div class="detail-card">
+      <h3 class="detail-title">Photo & Map</h3>
+      <div id="photoContainer" style="background:var(--concrete);height:150px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--muted);margin-bottom:16px;">
+        No photo available
+      </div>
+      <div id="map" class="detail-map"></div>
+    </div>
+  </div>
+
+  <div class="detail-card" style="margin-bottom:24px;">
+    <h3 class="detail-title">Status History</h3>
+    <div id="historyList" style="margin-top:12px;"></div>
+  </div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="../../categories.js"></script>
+<script>
+  // Fallback categories if categories.js not loaded
+  if (typeof CATEGORIES === 'undefined') {
+    window.CATEGORIES = {
+      pothole: { label: "Pothole", color: "#c97e11" },
+      garbage: { label: "Garbage", color: "#5c8a3a" },
+      streetlight: { label: "Streetlight", color: "#d1a11c" },
+      waterlogging: { label: "Waterlogging", color: "#1f7a9e" },
+      vegetation: { label: "Overgrown Vegetation", color: "#4c8c5c" },
+      vehicle: { label: "Abandoned Vehicle", color: "#5c6b8a" },
+      other: { label: "Other", color: "#6b6f76" }
+    };
+  }
+
+  const userId = sessionStorage.getItem('user_id');
+  const userEmail = sessionStorage.getItem('user_email');
+  const BASE_URL = '../../';
+
+  if (!userId) {
+    window.location.href = '../../login/login.html';
+  } else {
+    document.getElementById('userEmail').textContent = userEmail;
+  }
+
+  const urlParams = new URLSearchParams(window.location.search);
+  const reportId = urlParams.get('id');
+
+  if (!reportId) {
+    window.location.href = 'history.html';
+  }
+
+  let currentReport = null;
+
+  async function loadReport() {
+    const errorBox = document.getElementById('errorBox');
+    errorBox.style.display = 'none';
+    try {
+      const response = await fetch(`../../../server/api/get_report.php?id=${reportId}`);
+      if (!response.ok) throw new Error('HTTP error ' + response.status);
+      const data = await response.json();
+      if (data.success) {
+        currentReport = data.report;
+        // Check that the report belongs to the logged-in user
+        if (currentReport.user_id != userId) {
+          errorBox.textContent = 'You are not authorized to view this complaint.';
+          errorBox.style.display = 'block';
+          return;
+        }
+        displayReport(currentReport);
+      } else {
+        errorBox.textContent = data.message || 'Failed to load complaint';
+        errorBox.style.display = 'block';
+      }
+    } catch (error) {
+      console.error('Failed to load report:', error);
+      errorBox.textContent = 'Connection error. Check server is running.';
+      errorBox.style.display = 'block';
+    }
+  }
+
+  function displayReport(r) {
+    document.getElementById('pageTitle').textContent = `Complaint #${r.id}`;
+    const catLabel = CATEGORIES[r.category]?.label || r.category.replace('_', ' ');
+    document.getElementById('detailCategory').textContent = catLabel;
+    document.getElementById('detailDate').textContent = new Date(r.created_at).toLocaleDateString();
+    document.getElementById('detailLocation').textContent = `${r.lat.toFixed(4)}, ${r.lng.toFixed(4)}`;
+    document.getElementById('detailDesc').textContent = r.description || 'No description';
+
+    const statusClass = r.status.replace('_', '-');
+    const statusText = r.status.replace('_', ' ');
+    const statusEl = document.getElementById('detailStatus');
+    statusEl.textContent = statusText;
+    statusEl.className = `badge badge-${statusClass}`;
+
+    if (r.photo_path) {
+      const imgSrc = BASE_URL + r.photo_path;
+      document.getElementById('photoContainer').innerHTML = `<img src="${imgSrc}" onerror="this.onerror=null;this.src='images/placeholder.jpg';" alt="Complaint photo" style="width:100%;height:150px;object-fit:cover;border-radius:8px;" />`;
+    }
+
+    const map = L.map('map').setView([r.lat, r.lng], 15);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+    L.marker([r.lat, r.lng]).addTo(map).bindPopup(`Complaint #${r.id}`).openPopup();
+
+    const historyEl = document.getElementById('historyList');
+    if (r.history && r.history.length > 0) {
+      historyEl.innerHTML = r.history.map(h => `
+        <div style="padding:10px 0;border-bottom:1px solid var(--concrete-dark);">
+          <strong style="color:var(--teal-800);">${h.stage}</strong>
+          <span style="color:var(--muted);font-size:12px;margin-left:8px;">${new Date(h.created_at).toLocaleString()}</span>
+          <p style="font-size:13px;color:var(--muted);margin-top:4px;">${h.note}</p>
+        </div>
+      `).join('');
+    } else {
+      historyEl.innerHTML = '<p style="color:var(--muted);">No history available.</p>';
+    }
+  }
+
+  const menuToggle = document.getElementById('menuToggle');
+  const navLinks = document.getElementById('navLinks');
+  menuToggle.addEventListener('click', () => {
+    navLinks.classList.toggle('open');
+  });
+
+  loadReport();
+</script>
+</body>
+</html>

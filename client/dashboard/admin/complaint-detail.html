@@ -9,134 +9,285 @@
 </head>
 <body>
 
-  <aside class="sidebar">
-    <div class="sidebar-logo">
-      <div class="sidebar-logo-badge">C</div>
-      <span class="sidebar-logo-text">Civil Fix</span>
+<nav class="admin-nav">
+  <div class="nav-inner">
+    <div class="brand">
+      <span class="brand-badge">C</span>
+      Civil Fix Admin
     </div>
-    <nav class="sidebar-nav">
-      <a href="index.html" class="sidebar-link">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="7" y="7" width="4" height="4"/><rect x="13" y="7" width="4" height="4"/><rect x="7" y="13" width="4" height="4"/><rect x="13" y="13" width="4" height="4"/></svg>
-        Dashboard
-      </a>
-      <a href="complaints.html" class="sidebar-link">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="13" y2="17"/></svg>
-        Complaints
-      </a>
-    </nav>
-    <div class="sidebar-footer">
-      <a href="../../index.html" class="logout-btn">← Logout</a>
+    <button class="menu-toggle" id="menuToggle" aria-label="Menu">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <div class="nav-links" id="navLinks">
+      <a href="index.html" class="nav-link">Dashboard</a>
+      <a href="complaints.html" class="nav-link">Complaints</a>
+      <a href="../../login/logout.html" class="mobile-logout-btn">Logout</a>
     </div>
-  </aside>
-
-  <main class="main-content">
-    <div class="page-header">
-      <h1 class="page-title">Complaint #CF-0481</h1>
-      <p class="page-subtitle"><a href="complaints.html">← Back to complaints</a></p>
+    <div class="nav-actions">
+      <a href="../../login/logout.html" class="logout-btn">Logout</a>
     </div>
+  </div>
+</nav>
 
-    <div class="detail-grid">
-    
-      <div class="detail-card">
-        <h3 class="detail-title">Complaint Information</h3>
-        <div class="detail-row"><strong>Category:</strong> <span id="detailCategory">Pothole</span></div>
-        <div class="detail-row"><strong>Status:</strong> <span id="detailStatus" class="badge badge-pending">Pending</span></div>
-        <div class="detail-row"><strong>Date:</strong> <span id="detailDate">2026-08-28</span></div>
-        <div class="detail-row"><strong>Location:</strong> <span id="detailLocation">MG Road, Governorpet</span></div>
-        <div class="detail-row"><strong>Description:</strong> <span id="detailDesc">Large pothole near the bus stop, very dangerous for two-wheelers.</span></div>
-        <hr style="border:none;border-top:1px solid var(--concrete-dark);margin:16px 0;" />
-        <h4 style="margin-bottom:10px;">Update Status</h4>
-        <select id="statusSelect" class="filter-select" style="width:100%;margin-bottom:10px;">
-          <option value="Pending">Pending</option>
-          <option value="In Progress">In Progress</option>
-          <option value="Resolved">Resolved</option>
-          <option value="Transferred">Transferred</option>
-        </select>
-        <button class="btn btn-primary" onclick="updateStatus()">Save Status</button>
-        <button class="btn btn-danger" style="margin-top:10px;" onclick="openModal()">Transfer to Higher Authority</button>
-      </div>
+<main class="main-content">
+  <div class="page-header">
+    <h1 class="page-title" id="pageTitle">Complaint Detail</h1>
+    <p class="page-subtitle"><a href="complaints.html" style="color:var(--teal-700);text-decoration:underline;">← Back to complaints</a></p>
+  </div>
 
+  <div id="errorBox" class="error-message" style="display:none;"></div>
+
+  <div class="detail-grid">
+    <div class="detail-card">
+      <h3 class="detail-title">Complaint Information</h3>
+      <div class="detail-row"><strong>Category:</strong> <span id="detailCategory">-</span></div>
+      <div class="detail-row"><strong>Status:</strong> <span id="detailStatus" class="badge badge-pending">-</span></div>
+      <div class="detail-row"><strong>Date:</strong> <span id="detailDate">-</span></div>
+      <div class="detail-row"><strong>User:</strong> <span id="detailUser">-</span></div>
+      <div class="detail-row"><strong>Location:</strong> <span id="detailLocation">-</span></div>
+      <div class="detail-row"><strong>Description:</strong> <span id="detailDesc">-</span></div>
       
-      <div class="detail-card">
-        <h3 class="detail-title">Photo & Map</h3>
-       
-        <div style="background:var(--concrete);height:150px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--muted);margin-bottom:16px;">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="40" height="40"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5-5 5-2-2-3 3"/></svg>
-          <span style="margin-left:8px;">Photo preview</span>
-        </div>
-        
-        <div id="map" class="detail-map"></div>
-      </div>
+      <hr style="border:none;border-top:1px solid var(--concrete-dark);margin:16px 0;" />
+      
+      <h4 style="margin-bottom:10px;">Update Status</h4>
+      <select id="statusSelect" class="filter-select" style="width:100%;margin-bottom:10px;">
+        <option value="pending">Pending</option>
+        <option value="in_progress">In Progress</option>
+        <option value="resolved">Resolved</option>
+        <option value="transferred">Transferred</option>
+      </select>
+      <button class="btn btn-primary" onclick="updateStatus()">Save Status</button>
+      <button class="btn btn-danger" style="margin-top:10px;" onclick="openModal()">Transfer to Higher Authority</button>
+      
+      <div class="error-message" id="updateError" style="display:none;"></div>
+      <div class="success-message" id="updateSuccess" style="display:none;"></div>
     </div>
 
-    
-    <div class="modal-overlay" id="transferModal">
-      <div class="modal">
-        <h3>Transfer to Higher Authority</h3>
-        <p style="font-size:14px;color:var(--muted);margin-bottom:16px;">Select the department this complaint should be escalated to.</p>
-        <div class="field-group">
-          <label class="field-label" for="authoritySelect">Authority</label>
-          <select id="authoritySelect" class="filter-select" style="width:100%;">
-            <option value="Municipal Corporation">Municipal Corporation</option>
-            <option value="Police Department">Police Department</option>
-            <option value="Public Works Department">Public Works Department</option>
-            <option value="Electricity Board">Electricity Board</option>
-            <option value="Water Board">Water Board</option>
-          </select>
-        </div>
-        <div class="field-group">
-          <label class="field-label" for="transferNote">Note (optional)</label>
-          <textarea id="transferNote" class="search-input" rows="3" style="width:100%;resize:none;" placeholder="Add a brief note..."></textarea>
-        </div>
-        <div class="modal-actions">
-          <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
-          <button class="btn btn-primary" onclick="confirmTransfer()">Transfer</button>
-        </div>
+    <div class="detail-card">
+      <h3 class="detail-title">Photo & Map</h3>
+      <div id="photoContainer" style="background:var(--concrete);height:150px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--muted);margin-bottom:16px;">
+        No photo available
+      </div>
+      <div id="map" class="detail-map"></div>
+    </div>
+  </div>
+
+  <div class="detail-card" style="margin-bottom:24px;">
+    <h3 class="detail-title">History</h3>
+    <div id="historyList" style="margin-top:12px;"></div>
+  </div>
+
+  <div class="modal-overlay" id="transferModal">
+    <div class="modal">
+      <h3>Transfer to Higher Authority</h3>
+      <p style="font-size:14px;color:var(--muted);margin-bottom:16px;">Select the department this complaint should be escalated to.</p>
+      <div class="field-group">
+        <label style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--muted);display:block;margin-bottom:6px;">Authority</label>
+        <select id="authoritySelect" class="filter-select" style="width:100%;">
+          <option value="Municipal Corporation">Municipal Corporation</option>
+          <option value="Police Department">Police Department</option>
+          <option value="Public Works Department">Public Works Department</option>
+          <option value="Electricity Board">Electricity Board</option>
+          <option value="Water Board">Water Board</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--muted);display:block;margin-bottom:6px;">Note (optional)</label>
+        <textarea id="transferNote" class="search-input" rows="3" style="width:100%;resize:none;" placeholder="Add a brief note..."></textarea>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="confirmTransfer()">Transfer</button>
       </div>
     </div>
-  </main>
+  </div>
+</main>
 
-  
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-  <script>
-    
-    const lat = 16.5182, lng = 80.6330;
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="../../../categories.js"></script>
+<script>
+  // Fallback categories if categories.js not loaded
+  if (typeof CATEGORIES === 'undefined') {
+    window.CATEGORIES = {
+      pothole: { label: "Pothole", color: "#c97e11" },
+      garbage: { label: "Garbage", color: "#5c8a3a" },
+      streetlight: { label: "Streetlight", color: "#d1a11c" },
+      waterlogging: { label: "Waterlogging", color: "#1f7a9e" },
+      vegetation: { label: "Overgrown Vegetation", color: "#4c8c5c" },
+      vehicle: { label: "Abandoned Vehicle", color: "#5c6b8a" },
+      other: { label: "Other", color: "#6b6f76" }
+    };
+  }
 
-    
-    const map = L.map('map').setView([lat, lng], 15);
+  const userId = sessionStorage.getItem('user_id');
+  const userRole = sessionStorage.getItem('user_role');
+  const BASE_URL = '../../../';
+
+  if (!userId || userRole !== 'admin') {
+    window.location.href = '../../login/login.html';
+  }
+
+  const urlParams = new URLSearchParams(window.location.search);
+  const reportId = urlParams.get('id');
+
+  if (!reportId) {
+    window.location.href = 'complaints.html';
+  }
+
+  let currentReport = null;
+
+  async function loadReport() {
+    const errorBox = document.getElementById('errorBox');
+    errorBox.style.display = 'none';
+    try {
+      const response = await fetch(`../../../server/api/get_report.php?id=${reportId}`);
+      if (!response.ok) throw new Error('HTTP error ' + response.status);
+      const data = await response.json();
+      if (data.success) {
+        currentReport = data.report;
+        displayReport(currentReport);
+      } else {
+        errorBox.textContent = data.message || 'Failed to load report';
+        errorBox.style.display = 'block';
+      }
+    } catch (error) {
+      console.error('Failed to load report:', error);
+      errorBox.textContent = 'Connection error. Check server is running.';
+      errorBox.style.display = 'block';
+    }
+  }
+
+  function displayReport(r) {
+    document.getElementById('pageTitle').textContent = `Complaint #${r.id}`;
+    const catLabel = CATEGORIES[r.category]?.label || r.category.replace('_', ' ');
+    document.getElementById('detailCategory').textContent = catLabel;
+    document.getElementById('detailDate').textContent = new Date(r.created_at).toLocaleDateString();
+    document.getElementById('detailUser').textContent = r.user_name;
+    document.getElementById('detailLocation').textContent = `${r.lat.toFixed(4)}, ${r.lng.toFixed(4)}`;
+    document.getElementById('detailDesc').textContent = r.description || 'No description';
+
+    const statusClass = r.status.replace('_', '-');
+    const statusText = r.status.replace('_', ' ');
+    const statusEl = document.getElementById('detailStatus');
+    statusEl.textContent = statusText;
+    statusEl.className = `badge badge-${statusClass}`;
+    document.getElementById('statusSelect').value = r.status;
+
+    if (r.photo_path) {
+      const imgSrc = BASE_URL + r.photo_path;
+      document.getElementById('photoContainer').innerHTML = `<img src="${imgSrc}" onerror="this.onerror=null;this.src='images/placeholder.jpg';" alt="Complaint photo" style="width:100%;height:150px;object-fit:cover;border-radius:8px;" />`;
+    }
+
+    const map = L.map('map').setView([r.lat, r.lng], 15);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> contributors'
+      attribution: '&copy; OpenStreetMap contributors'
     }).addTo(map);
+    L.marker([r.lat, r.lng]).addTo(map).bindPopup(`Complaint #${r.id}`).openPopup();
 
-    L.marker([lat, lng]).addTo(map)
-      .bindPopup('Complaint #CF-0481')
-      .openPopup();
-
-    function updateStatus() {
-      const status = document.getElementById('statusSelect').value;
-      const statusBadge = document.getElementById('detailStatus');
-      statusBadge.textContent = status;
-      statusBadge.classCivil Fix = 'badge badge-' + status.toLowerCase().replace(' ','-');
+    const historyEl = document.getElementById('historyList');
+    if (r.history && r.history.length > 0) {
+      historyEl.innerHTML = r.history.map(h => `
+        <div style="padding:10px 0;border-bottom:1px solid var(--concrete-dark);">
+          <strong style="color:var(--teal-800);">${h.stage}</strong>
+          <span style="color:var(--muted);font-size:12px;margin-left:8px;">${new Date(h.created_at).toLocaleString()}</span>
+          <p style="font-size:13px;color:var(--muted);margin-top:4px;">${h.note}</p>
+        </div>
+      `).join('');
+    } else {
+      historyEl.innerHTML = '<p style="color:var(--muted);">No history available.</p>';
     }
+  }
 
-    const transferModal = document.getElementById('transferModal');
+  async function updateStatus() {
+    const status = document.getElementById('statusSelect').value;
+    const errorDiv = document.getElementById('updateError');
+    const successDiv = document.getElementById('updateSuccess');
+    
+    errorDiv.style.display = 'none';
+    successDiv.style.display = 'none';
 
-    function openModal() {
-      transferModal.classList.add('show');
+    try {
+      const response = await fetch('../../../server/api/update_report.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          report_id: reportId,
+          status: status,
+          note: 'Status updated by admin'
+        })
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        successDiv.textContent = 'Status updated successfully!';
+        successDiv.style.display = 'block';
+        setTimeout(() => loadReport(), 1000);
+      } else {
+        errorDiv.textContent = data.message || 'Failed to update status';
+        errorDiv.style.display = 'block';
+      }
+    } catch (error) {
+      errorDiv.textContent = 'Connection error. Please try again.';
+      errorDiv.style.display = 'block';
     }
+  }
 
-    function closeModal() {
-      transferModal.classList.remove('show');
-    }
+  const transferModal = document.getElementById('transferModal');
 
-    function confirmTransfer() {
-      const authority = document.getElementById('authoritySelect').value;
-      const statusBadge = document.getElementById('detailStatus');
-      statusBadge.textContent = 'Transferred';
-      statusBadge.classCivil Fix = 'badge badge-transferred';
-      document.getElementById('statusSelect').value = 'Transferred';
-      closeModal();
+  function openModal() {
+    transferModal.classList.add('show');
+  }
+
+  function closeModal() {
+    transferModal.classList.remove('show');
+  }
+
+  async function confirmTransfer() {
+    const authority = document.getElementById('authoritySelect').value;
+    const note = document.getElementById('transferNote').value;
+    const errorDiv = document.getElementById('updateError');
+    const successDiv = document.getElementById('updateSuccess');
+
+    errorDiv.style.display = 'none';
+    successDiv.style.display = 'none';
+
+    try {
+      const response = await fetch('../../../server/api/update_report.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          report_id: reportId,
+          status: 'transferred',
+          authority: authority,
+          note: note || `Transferred to ${authority}`
+        })
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        successDiv.textContent = `Transferred to ${authority} successfully!`;
+        successDiv.style.display = 'block';
+        closeModal();
+        setTimeout(() => loadReport(), 1000);
+      } else {
+        errorDiv.textContent = data.message || 'Failed to transfer';
+        errorDiv.style.display = 'block';
+      }
+    } catch (error) {
+      errorDiv.textContent = 'Connection error. Please try again.';
+      errorDiv.style.display = 'block';
     }
-  </script>
+  }
+
+  const menuToggle = document.getElementById('menuToggle');
+  const navLinks = document.getElementById('navLinks');
+  menuToggle.addEventListener('click', () => {
+    navLinks.classList.toggle('open');
+  });
+
+  loadReport();
+</script>
 </body>
-</html>8
+</html>
